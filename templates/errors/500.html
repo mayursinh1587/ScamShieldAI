@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}500 Server Error — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="container error-page">
+  <span class="badge badge-danger">HTTP 500</span>
+  <h1>Unexpected Server Error</h1>
+  <p>Something went wrong on our side. No fake results were returned. Please try again shortly.</p>
+  <a href="{{ url_for('public.landing') }}" class="btn btn-primary">Return Home</a>
+</div>
+{% endblock %}

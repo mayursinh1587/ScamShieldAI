@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}ScamShield AI — Investigate Before You Trust | AI Scam &amp; Phishing Checker{% endblock %}
+{% block meta_description %}Verify suspicious messages, phishing URLs, fake job offers, UPI payment demands, QR codes, and screenshots instantly with AI reasoning and live web citations.{% endblock %}
+{% block structured_data %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "ScamShield AI",
+  "applicationCategory": "SecurityApplication",
+  "operatingSystem": "Web",
+  "description": "AI-powered scam, phishing URL, QR code, and fraud investigation platform backed by real-time web citations.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR"
+  }
+}
+</script>
+{% endblock %}
+{% block content %}
+<section class="container landing-hero">
+  <div class="hero-left">
+    <h1>Investigate Before You Trust.</h1>
+    <p class="hero-lead">
+      Check suspicious messages, phishing links, job offers, UPI requests, QR codes, and screenshots with real-time AI and live web evidence.
+    </p>
+    <div class="hero-actions">
+      {% if current_user %}
+        <a href="{{ url_for('app_routes.investigate_page') }}" class="btn-agro-cta">+ Start Investigation</a>
+        <a href="{{ url_for('app_routes.dashboard') }}" class="btn-glass-pill">Open Dashboard</a>
+      {% else %}
+        <a href="{{ url_for('auth.signup') }}" class="btn-agro-cta">Start Free</a>
+        <a href="{{ url_for('public.pricing') }}" class="btn-glass-pill">View Plans</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="hero-right panel glass-card">
+    <div class="hero-card-head">
+      <img src="{{ url_for('static', filename='images/logo-dark-official.png') }}" alt="ScamShield AI" class="brand-logo-img brand-logo-card logo-for-dark" />
+      <img src="{{ url_for('static', filename='images/logo-light-official.png') }}" alt="ScamShield AI" class="brand-logo-img brand-logo-card logo-for-light" />
+    </div>
+    <div class="stack-sm">
+      {% for name, info in providers.items() %}
+      <div class="provider-row">
+        <span>{% if name == 'gemini' %}Gemini AI{% elif name == 'youcom' %}You.com{% elif name == 'tavily' %}Tavily{% else %}{{ name|capitalize }}{% endif %}</span>
+        <span class="badge {{ 'badge-success' if info.configured else 'badge-warning' }}">{{ 'Online' if info.configured else 'Offline' }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="container section-block">
+  <h2 class="section-title">Core Capabilities</h2>
+  <div class="features-grid">
+    <article class="panel"><h3>Multi-Input Intake</h3><p>SMS, emails, DMs, URLs, UPI demands, and screenshots.</p></article>
+    <article class="panel"><h3>AI Orchestration</h3><p>Extracts claims and guides targeted verification checks.</p></article>
+    <article class="panel"><h3>Live Web Research</h3><p>Real-time You.com &amp; Tavily citations for every scan.</p></article>
+    <article class="panel"><h3>Identity Checks</h3><p>Cross-checks brands and domains against official sources.</p></article>
+    <article class="panel"><h3>URL Intelligence</h3><p>Static phishing inspection with zero outbound requests.</p></article>
+    <article class="panel"><h3>Evidence Graph</h3><p>Deduplicated sources tagged as supporting or conflicting.</p></article>
+    <article class="panel"><h3>Risk Breakdown</h3><p>Clear 0–100 score with exact factor-by-factor details.</p></article>
+    <article class="panel"><h3>Reports &amp; PDF</h3><p>Persistent history board with downloadable reports.</p></article>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,234 @@
+{% extends "app_base.html" %}
+{% block title %}Billing &amp; Subscription — {{ app_name }}{% endblock %}
+{% block page_title %}Billing &amp; Subscription{% endblock %}
+{% block page_subtitle %}Manage your plan, usage, and Razorpay Test Mode billing{% endblock %}
+{% block page_actions %}
+  {% if plan.key != 'enterprise' %}
+    <button type="button" class="btn-agro-cta" data-billing-open="checkout">
+      <span>{% if plan.key == 'pro' %}Renew Pro — ₹199{% else %}Upgrade to Pro — ₹199{% endif %}</span>
+    </button>
+  {% endif %}
+{% endblock %}
+{% block content %}
+<!-- Integrated Glass Tabs -->
+<div class="billing-tabs" role="tablist" aria-label="Billing sections">
+  <button type="button" class="billing-tab is-active" role="tab" data-billing-tab="overview" aria-selected="true">Overview</button>
+  <button type="button" class="billing-tab" role="tab" data-billing-tab="checkout" aria-selected="false">
+    <img src="{{ url_for('static', filename='images/favicon.png') }}" alt="" class="billing-tab-logo" aria-hidden="true" />
+    <span>Razorpay Checkout</span>
+  </button>
+  <button type="button" class="billing-tab" role="tab" data-billing-tab="history" aria-selected="false">Transactions</button>
+</div>
+
+<!-- TAB 1: OVERVIEW -->
+<section class="billing-panel" data-billing-panel="overview">
+  <div class="metrics-grid">
+    <div class="panel metric-panel glass-card">
+      <span class="metric-label">Current Plan</span>
+      <span class="metric-value" style="color:var(--accent);">{{ plan.name }}</span>
+      <span class="metric-note">{{ plan.status|upper }}</span>
+    </div>
+    <div class="panel metric-panel glass-card">
+      <span class="metric-label">Used This Month</span>
+      <span class="metric-value">{{ used }}</span>
+      <span class="metric-note">of {{ plan.monthly_limit }}</span>
+    </div>
+    <div class="panel metric-panel glass-card">
+      <span class="metric-label">Remaining</span>
+      <span class="metric-value">{{ [plan.monthly_limit - used, 0]|max }}</span>
+    </div>
+    <div class="panel metric-panel glass-card">
+      <span class="metric-label">Expires</span>
+      <span class="metric-value" style="font-size:1.25rem;padding-top:4px;">{{ plan.expires_at.strftime('%d %b %Y') if plan.expires_at else 'No expiry' }}</span>
+    </div>
+  </div>
+
+  <div class="panel glass-card" style="margin-top:18px;">
+    <div class="panel-header">
+      <h3>Monthly Usage</h3>
+      <div class="actions-cell">
+        {% if plan.key == 'free' %}
+          <button type="button" class="btn-agro-cta btn-pill-sm" data-billing-open="checkout">Upgrade to Pro</button>
+        {% elif plan.key == 'pro' %}
+          <button type="button" class="btn-agro-cta btn-pill-sm" data-billing-open="checkout">Renew Pro (+30 days)</button>
+          <form method="post" action="{{ url_for('app_routes.billing_downgrade') }}" data-confirm="Downgrade to Free (5 scans/month)? Your existing reports stay safe.">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" class="btn btn-danger-ghost btn-sm">Downgrade</button>
+          </form>
+        {% endif %}
+        <button type="button" class="btn-glass-pill btn-pill-xs" id="reconcile-orders-btn">Check Pending Orders</button>
+      </div>
+    </div>
+    {% set u_pct = ((used * 100) / plan.monthly_limit)|round(0)|int if plan.monthly_limit > 0 else 0 %}
+    <div class="usage-bar" style="height:10px;"><div class="usage-bar-fill {{ 'is-high' if u_pct >= 85 }}" style="width: {{ [u_pct, 100]|min }}%"></div></div>
+    <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px;" class="muted">
+      <span>{{ used }} used</span>
+      <span>{{ [plan.monthly_limit - used, 0]|max }} remaining ({{ u_pct }}%)</span>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:18px;">
+    <div class="panel glass-card">
+      <h3>Entitlements</h3>
+      <ul class="clean-list" style="margin-top:10px;">
+        <li>Monthly quota: <strong>{{ plan.monthly_limit }} investigations</strong></li>
+        <li>Message &amp; URL analysis: <span class="badge badge-success">Enabled</span></li>
+        <li>Screenshot analysis: <span class="badge {{ 'badge-success' if plan.screenshot_analysis else 'badge-neutral' }}">{{ 'Enabled' if plan.screenshot_analysis else 'Pro' }}</span></li>
+        <li>Deep You.com research: <span class="badge {{ 'badge-success' if plan.deep_research else 'badge-neutral' }}">{{ 'Enabled' if plan.deep_research else 'Pro' }}</span></li>
+        <li>Identity verification: <span class="badge {{ 'badge-success' if plan.identity_verification else 'badge-neutral' }}">{{ 'Enabled' if plan.identity_verification else 'Pro' }}</span></li>
+        <li>PDF reports: <span class="badge {{ 'badge-success' if plan.pdf_reports else 'badge-neutral' }}">{{ 'Enabled' if plan.pdf_reports else 'Pro' }}</span></li>
+        <li>Advanced filters: <span class="badge {{ 'badge-success' if plan.advanced_filters else 'badge-neutral' }}">{{ 'Enabled' if plan.advanced_filters else 'Pro' }}</span></li>
+      </ul>
+    </div>
+
+    <div class="panel glass-card">
+      <h3>Enterprise Request</h3>
+      <form method="post" action="{{ url_for('app_routes.enterprise_request') }}" style="margin-top:12px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="form-group"><label class="form-label" for="ent-co">Organization</label><input type="text" id="ent-co" name="company" required placeholder="Company or team name" /></div>
+        <div class="form-group"><label class="form-label" for="ent-notes">Requirements</label><textarea id="ent-notes" name="notes" rows="3" placeholder="Estimated monthly scans and team size…"></textarea></div>
+        <button type="submit" class="btn-glass-pill">Submit Request</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 2: RAZORPAY CHECKOUT (Branded In-Page Experience) -->
+<section class="billing-panel" data-billing-panel="checkout" hidden>
+  <div class="rzp-integrated-grid">
+    <!-- Left: Branded Order Summary Card -->
+    <div class="panel glass-card rzp-summary-card">
+      <div class="rzp-brand-header">
+        <img src="{{ url_for('static', filename='images/logo-dark-official.png') }}" alt="ScamShield AI" class="brand-logo-img brand-logo-report logo-for-dark" />
+        <img src="{{ url_for('static', filename='images/logo-light-official.png') }}" alt="ScamShield AI" class="brand-logo-img brand-logo-report logo-for-light" />
+        <span class="badge badge-success">Razorpay</span>
+      </div>
+
+      <div class="rzp-plan-title">
+        <h2>ScamShield AI Pro</h2>
+        <div class="rzp-price">₹199<span>/ 30 days</span></div>
+      </div>
+
+      <ul class="clean-list rzp-perks">
+        <li><strong>100 investigations</strong> per month</li>
+        <li><strong>Deep You.com</strong> live web research</li>
+        <li><strong>Screenshot &amp; QR</strong> multimodal analysis</li>
+        <li><strong>AI Copilot</strong> &amp; evidence graph</li>
+        <li><strong>Downloadable PDF</strong> &amp; shareable reports</li>
+        <li><strong>Advanced filters</strong> on History board</li>
+      </ul>
+
+      <div class="rzp-meta-box">
+        <div><span>Account</span><strong>{{ current_user.email }}</strong></div>
+        <div><span>Gateway</span><strong>Razorpay (Test Mode)</strong></div>
+        <div><span>Charge</span><strong>₹199.00 INR</strong></div>
+      </div>
+    </div>
+
+    <!-- Right: Integrated Payment Action & Live Step Tracker -->
+    <div class="panel glass-card rzp-checkout-card">
+      <div class="rzp-checkout-top">
+        <div class="rzp-shield-badge">
+          <img src="{{ url_for('static', filename='images/favicon.png') }}" alt="ScamShield AI Logo" />
+        </div>
+        <div>
+          <h3>Secure Razorpay Checkout</h3>
+          <p class="muted">Protected with server-side signature verification.</p>
+        </div>
+      </div>
+
+      <!-- Payment Method Preference -->
+      <div class="rzp-method-group">
+        <label class="form-label">Preferred payment method</label>
+        <div class="rzp-method-pills" role="radiogroup" aria-label="Preferred payment method">
+          <label class="rzp-method-pill is-selected">
+            <input type="radio" name="rzp_method" value="netbanking" checked />
+            <span>Net Banking</span>
+          </label>
+          <label class="rzp-method-pill">
+            <input type="radio" name="rzp_method" value="upi" />
+            <span>UPI</span>
+          </label>
+          <label class="rzp-method-pill">
+            <input type="radio" name="rzp_method" value="card" />
+            <span>Card</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Live Integrated Checkout Steps -->
+      <ol class="rzp-steps" id="rzp-steps" aria-live="polite">
+        <li class="rzp-step is-ready" data-step="order"><span class="step-dot">1</span><span>Create order</span></li>
+        <li class="rzp-step" data-step="gateway"><span class="step-dot">2</span><span>Complete Razorpay checkout</span></li>
+        <li class="rzp-step" data-step="verify"><span class="step-dot">3</span><span>Verify signature</span></li>
+        <li class="rzp-step" data-step="done"><span class="step-dot">4</span><span>Activate Pro</span></li>
+      </ol>
+
+      <div class="rzp-status-banner" id="rzp-status-banner" hidden></div>
+
+      <button
+        type="button"
+        class="btn-agro-cta rzp-pay-btn"
+        id="razorpay-upgrade-btn"
+        data-logo-url="{{ url_for('static', filename='images/favicon.png') }}"
+        {% if not payment_status.configured %}disabled{% endif %}
+      >
+        <img src="{{ url_for('static', filename='images/favicon.png') }}" alt="" class="rzp-btn-logo" aria-hidden="true" />
+        <span>{% if plan.key == 'pro' %}Renew Pro — ₹199{% else %}Pay ₹199 with Razorpay{% endif %}</span>
+      </button>
+
+      {% if not payment_status.configured %}
+        <p class="field-error" style="margin-top:10px;text-align:center;">Razorpay keys are not configured.</p>
+      {% endif %}
+
+      <div class="rzp-trust-row">
+        <span>Secured by Razorpay</span>
+        <span aria-hidden="true">&middot;</span>
+        <span>Server-side HMAC verification</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 3: TRANSACTIONS -->
+<section class="billing-panel" data-billing-panel="history" hidden>
+  <div class="panel glass-card">
+    <div class="panel-header">
+      <h3>Payment History</h3>
+      <button type="button" class="btn-glass-pill btn-pill-xs" id="reconcile-orders-btn-alt">Sync Pending</button>
+    </div>
+    {% if payments %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Date</th><th>Receipt</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for p in payments %}
+            <tr>
+              <td>{{ p.created_at.strftime('%d %b %Y') }}</td>
+              <td><code>{{ p.receipt_number }}</code></td>
+              <td>₹{{ (p.amount_paise / 100)|round(2) }}</td>
+              <td><span class="badge {{ 'badge-success' if p.status == 'verified' else ('badge-danger' if p.status == 'failed' else 'badge-warning') }}">{{ p.status|upper }}</span></td>
+              <td class="actions-cell">
+                <a href="{{ url_for('app_routes.payment_receipt', payment_id=p.id) }}" class="btn-glass-pill btn-pill-xs">Receipt</a>
+                {% if p.status == 'verified' %}
+                  <a href="{{ url_for('app_routes.payment_success', payment_id=p.id) }}" class="btn-glass-pill btn-pill-xs">Summary</a>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state empty-state-compact">
+        <p>No transactions yet.</p>
+        <button type="button" class="btn-agro-cta btn-pill-sm" data-billing-open="checkout">Go to Razorpay Checkout</button>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="{{ url_for('static', filename='js/billing.js') }}" defer></script>
+{% endblock %}

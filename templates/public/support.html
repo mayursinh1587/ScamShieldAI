@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Support &amp; FAQ — {{ app_name }}{% endblock %}
+{% block meta_description %}Get help with ScamShield AI. Browse frequently asked questions about phishing checks, QR scanning, Pro billing, privacy, and reach our support team.{% endblock %}
+{% block structured_data %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How does ScamShield AI check if a message or link is a scam?",
+      "acceptedAnswer": {"@type": "Answer", "text": "ScamShield AI performs static URL inspection without visiting the suspicious link, analyzes social-engineering cues with Gemini AI, cross-checks claims against live You.com and Tavily web results, and produces an explainable 0-100 risk score with citations."}
+    },
+    {
+      "@type": "Question",
+      "name": "Does ScamShield AI open suspicious URLs on my behalf?",
+      "acceptedAnswer": {"@type": "Answer", "text": "No. Suspicious links are inspected statically for structure, brand impersonation, misleading subdomains, and risk indicators with zero outbound requests."}
+    },
+    {
+      "@type": "Question",
+      "name": "What is included in the Free vs. Pro plan?",
+      "acceptedAnswer": {"@type": "Answer", "text": "Free includes 5 investigations per month with message and URL checks plus web evidence. Pro unlocks 100 investigations per month, screenshot and QR analysis, Deep Research, AI Copilot, Evidence Graph, advanced filters, and PDF/shareable reports."}
+    },
+    {
+      "@type": "Question",
+      "name": "How do I delete my reports or account?",
+      "acceptedAnswer": {"@type": "Answer", "text": "You can delete individual reports from any report page or permanently delete your entire account and history anytime from Settings."}
+    }
+  ]
+}
+</script>
+{% endblock %}
+{% block content %}
+<section class="container section-block">
+  <div class="center-head">
+    <h1>Support &amp; Help Center</h1>
+    <p class="section-sub">Find quick answers below or send a message directly to our team.</p>
+  </div>
+
+  <div class="two-col" style="align-items:start;">
+    <!-- Contact Form -->
+    <div class="panel">
+      <h2>Contact Support</h2>
+      <p class="panel-sub" style="margin-bottom:16px;">Report an issue, suggest a feature, or request an Enterprise workspace.</p>
+      <form method="post" action="{{ url_for('public.support') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="form-group">
+          <label class="form-label" for="fb-email">Email</label>
+          <input type="email" id="fb-email" name="email" value="{{ current_user.email if current_user else '' }}" placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="fb-cat">Topic</label>
+          <select id="fb-cat" name="category">
+            <option value="general">General Question</option>
+            <option value="bug">Bug Report</option>
+            <option value="feature">Feature Request</option>
+            <option value="enterprise_request">Enterprise Inquiry</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="fb-msg">Message</label>
+          <textarea id="fb-msg" name="message" rows="5" required minlength="10" placeholder="How can we help you?"></textarea>
+        </div>
+        <button type="submit" class="btn-agro-cta">Send Message</button>
+      </form>
+    </div>
+
+    <!-- FAQ + Emergency Resources -->
+    <div class="stack-md">
+      <div class="panel">
+        <h2>Frequently Asked Questions</h2>
+        <div class="stack-sm" style="margin-top:14px;">
+          <details class="subcard" open>
+            <summary style="cursor:pointer;font-weight:600;">How does ScamShield AI detect scams?</summary>
+            <p class="muted" style="margin-top:8px;">It combines static URL inspection, AI pattern analysis (urgency, impersonation, payment traps), and live web evidence from You.com and Tavily to generate an explainable 0–100 risk score.</p>
+          </details>
+          <details class="subcard">
+            <summary style="cursor:pointer;font-weight:600;">Does it click or visit suspicious links?</summary>
+            <p class="muted" style="margin-top:8px;">No. All URL checks are performed statically with zero outbound requests to untrusted sites.</p>
+          </details>
+          <details class="subcard">
+            <summary style="cursor:pointer;font-weight:600;">What can I scan with a Pro plan?</summary>
+            <p class="muted" style="margin-top:8px;">Pro includes 100 monthly scans, screenshot analysis, QR code decoding, Deep Research, AI Copilot, Evidence Graph, advanced filters, and downloadable PDF reports.</p>
+          </details>
+          <details class="subcard">
+            <summary style="cursor:pointer;font-weight:600;">How do payments and renewals work?</summary>
+            <p class="muted" style="margin-top:8px;">Payments are processed securely via Razorpay (UPI, Net Banking, or Card) with server-side signature verification. Upgrades activate immediately for 30 days.</p>
+          </details>
+          <details class="subcard">
+            <summary style="cursor:pointer;font-weight:600;">Can I delete my data?</summary>
+            <p class="muted" style="margin-top:8px;">Yes. Delete individual reports anytime or permanently remove your entire account from Profile &amp; Settings.</p>
+          </details>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Already Shared Money or OTP?</h3>
+        <p class="muted" style="margin-top:6px;">Contact your bank immediately to freeze affected accounts or UPI IDs. In India, call the National Cybercrime Helpline <strong>1930</strong> or report at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

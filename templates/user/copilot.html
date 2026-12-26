@@ -1,0 +1,32 @@
+{% extends "app_base.html" %}
+{% block title %}AI Investigation Copilot — {{ app_name }}{% endblock %}
+{% block page_title %}AI Investigation Copilot{% endblock %}
+{% block page_subtitle %}Ask evidence-grounded follow-up questions about your saved investigations{% endblock %}
+{% block content %}
+{% if not plan.copilot %}
+  <div class="panel">
+    <div class="empty-state">
+      <h4>Pro / Enterprise Feature</h4>
+      <p>Contextual AI Investigation Copilot with You.com live follow-up verification is unlocked on Pro and Enterprise plans.</p>
+      <a href="{{ url_for('app_routes.billing') }}" class="btn btn-primary btn-sm">Upgrade to Pro</a>
+    </div>
+  </div>
+{% elif not items %}
+  <div class="panel"><div class="empty-state"><h4>No investigations yet</h4><p>Run an investigation first, then ask follow-up questions with Copilot.</p><a href="{{ url_for('app_routes.investigate_page') }}" class="btn btn-primary btn-sm">New Investigation</a></div></div>
+{% else %}
+  <div class="panel">
+    <h3>Select an Investigation to Open Copilot</h3>
+    <div class="stack-sm" style="margin-top:12px;">
+      {% for item in items %}
+      <a href="{{ url_for('app_routes.view_report', public_id=item.public_id) }}#copilot" class="list-row-link">
+        <div>
+          <strong>{{ item.category }}</strong> &middot; <code>{{ item.public_id }}</code>
+          <div class="muted">{{ item.created_at.strftime('%d %b %Y, %H:%M UTC') }} &middot; Language: {{ item.detected_language|upper }}</div>
+        </div>
+        <span class="badge {{ 'badge-danger' if item.risk_level in ('HIGH','CRITICAL') else 'badge-neutral' }}">{{ item.risk_level }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

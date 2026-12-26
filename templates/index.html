@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ScamShield AI — Investigate Before You Trust. A digital fraud and scam investigation workspace built by SwagBoys for Hack the Flame 2.0." />
+  <title>ScamShield AI — Investigate Before You Trust</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="app-shell" id="app-shell">
+    <!-- Mobile backdrop -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Collapsible Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-header">
+        <a href="#dashboard" class="brand-link" data-nav="dashboard" aria-label="ScamShield AI Dashboard">
+          <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="ScamShield AI" class="brand-logo" width="32" height="32" />
+          <div class="brand-text">
+            <span class="brand-name">ScamShield AI</span>
+            <span class="brand-tagline">Investigate Before You Trust</span>
+          </div>
+        </a>
+        <button type="button" class="icon-btn sidebar-collapse-btn" id="sidebar-collapse-btn" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <line x1="9" y1="4" x2="9" y2="20"></line>
+            <polyline points="15 10 13 12 15 14"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-cta">
+        <button type="button" class="btn btn-primary btn-block" data-nav="investigate" id="sidebar-new-inv-btn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.5" y2="16.5"></line>
+            <line x1="11" y1="8" x2="11" y2="14"></line>
+            <line x1="8" y1="11" x2="14" y2="11"></line>
+          </svg>
+          <span class="nav-label">New Investigation</span>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Workspace modules">
+        <div class="nav-group">
+          <span class="nav-group-label">Overview</span>
+          <button type="button" class="nav-item is-active" data-nav="dashboard" title="Dashboard">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+            <span class="nav-label">Dashboard</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-group-label">Investigation</span>
+          <button type="button" class="nav-item" data-nav="investigate" title="New Investigation">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l7 3v6c0 4.8-3 8.4-7 9.8C8 20.4 5 16.8 5 12V6l7-3z"></path>
+              <path d="M9.5 12l1.8 1.8 3.5-3.6"></path>
+            </svg>
+            <span class="nav-label">Investigation Workspace</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="message" title="Message Analyzer">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"></path>
+              <line x1="8" y1="9" x2="16" y2="9"></line>
+              <line x1="8" y1="13" x2="13" y2="13"></line>
+            </svg>
+            <span class="nav-label">Message Analyzer</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="url" title="URL Intelligence">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93"></path>
+              <path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"></path>
+            </svg>
+            <span class="nav-label">URL Intelligence</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="screenshot" title="Screenshot Analyzer">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+              <circle cx="8.5" cy="9.5" r="1.5"></circle>
+              <path d="M21 15l-4.5-4.5L7 20"></path>
+            </svg>
+            <span class="nav-label">Screenshot Analyzer</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-group-label">Intelligence</span>
+          <button type="button" class="nav-item" data-nav="identity" title="Identity Verification">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+              <circle cx="9" cy="11" r="2.2"></circle>
+              <path d="M6.5 16c.6-1.4 1.6-2 2.5-2s1.9.6 2.5 2"></path>
+              <line x1="14" y1="10" x2="18.5" y2="10"></line>
+              <line x1="14" y1="14" x2="17" y2="14"></line>
+            </svg>
+            <span class="nav-label">Identity Verification</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="evidence" title="Evidence Intelligence">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 6h16"></path>
+              <path d="M4 12h16"></path>
+              <path d="M4 18h10"></path>
+              <circle cx="18" cy="18" r="2.5"></circle>
+            </svg>
+            <span class="nav-label">Evidence Intelligence</span>
+            <span class="nav-count" id="nav-evidence-count" hidden>0</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="history" title="Investigation History">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <polyline points="12 7 12 12 15.5 14"></polyline>
+            </svg>
+            <span class="nav-label">Investigation History</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-group-label">Guidance</span>
+          <button type="button" class="nav-item" data-nav="safety" title="Safety Center">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              <line x1="9" y1="8" x2="16" y2="8"></line>
+              <line x1="9" y1="12" x2="14" y2="12"></line>
+            </svg>
+            <span class="nav-label">Safety Center</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="meta-block">
+          <span class="meta-title">Team SwagBoys</span>
+          <span class="meta-sub">Hack the Flame 2.0 &middot; You.com Track</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Open navigation menu" aria-controls="sidebar" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="topbar-mobile-brand">
+            <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="" width="24" height="24" />
+            <span>ScamShield AI</span>
+          </div>
+          <div class="page-heading">
+            <h1 id="topbar-title">Dashboard</h1>
+            <p id="topbar-subtitle">Real-time fraud investigation overview and provider status</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="status-pill" id="server-status-pill" data-state="checking" role="status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="server-status-text">Checking API…</span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="refresh-health-btn" title="Refresh backend health check">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+              <polyline points="21 3 21 9 15 9"></polyline>
+            </svg>
+            <span class="hide-sm">Refresh</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content" id="main-content" tabindex="-1">
+        <!-- VIEW: DASHBOARD -->
+        <section class="view is-active" id="view-dashboard" data-view="dashboard" aria-label="Dashboard">
+          <div class="hero-panel">
+            <div class="hero-copy-block">
+              <span class="eyebrow">ScamShield AI &middot; v{{ app_version }}</span>
+              <h2>Investigate Before You Trust.</h2>
+              <p>
+                Examine suspicious messages, URLs, and screenshots against verifiable web evidence
+                and structured risk assessment. Built for transparent digital fraud triage by Team SwagBoys.
+              </p>
+              <div class="hero-actions">
+                <button type="button" class="btn btn-primary" data-nav="investigate">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <line x1="20" y1="20" x2="16.5" y2="16.5"></line>
+                  </svg>
+                  Start New Investigation
+                </button>
+                <button type="button" class="btn btn-secondary" data-nav="safety">Browse Safety Center</button>
+              </div>
+            </div>
+            <div class="hero-brand-panel" aria-hidden="true">
+              <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="" width="64" height="64" />
+              <div class="hero-brand-meta">
+                <span>Hack the Flame 2.0</span>
+                <span class="muted">You.com Track</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real Activity Metrics (derived solely from retained local history) -->
+          <div class="metrics-grid" aria-label="Investigation activity metrics">
+            <div class="panel metric-panel">
+              <span class="metric-label">Completed Investigations</span>
+              <span class="metric-value" id="metric-total-count">0</span>
+              <span class="metric-note" id="metric-total-note">No saved local investigations</span>
+            </div>
+            <div class="panel metric-panel">
+              <span class="metric-label">High / Critical Risk</span>
+              <span class="metric-value metric-risk-high" id="metric-high-count">0</span>
+              <span class="metric-note">Observed in local history</span>
+            </div>
+            <div class="panel metric-panel">
+              <span class="metric-label">Configured Providers</span>
+              <span class="metric-value" id="metric-providers-count">
+                {% set configured_total = (providers.values() | selectattr('configured') | list | length) %}
+                {{ configured_total }}/{{ providers | length }}
+              </span>
+              <span class="metric-note" id="health-timestamp">Checking /health…</span>
+            </div>
+            <div class="panel metric-panel">
+              <span class="metric-label">Pipeline Endpoint</span>
+              <span class="metric-value metric-status-text" id="metric-endpoint-status">Contract v{{ app_version }}</span>
+              <span class="metric-note">POST /api/investigate</span>
+            </div>
+          </div>
+
+          <div class="dashboard-columns">
+            <!-- Recent Investigations -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Recent Investigations</h3>
+                  <p class="panel-sub">Stored locally in your browser when enabled</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" data-nav="history">View all</button>
+              </div>
+              <div id="dashboard-recent-list" class="recent-list">
+                <div class="empty-state">
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3l7 3v6c0 4.8-3 8.4-7 9.8C8 20.4 5 16.8 5 12V6l7-3z"></path>
+                    <line x1="9" y1="12" x2="15" y2="12"></line>
+                  </svg>
+                  <h4>No investigations yet</h4>
+                  <p>Completed investigations will appear here automatically when local history is enabled.</p>
+                  <button type="button" class="btn btn-secondary btn-sm" data-nav="investigate">Start New Investigation</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Observed Risk Distribution -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Observed Risk Distribution</h3>
+                  <p class="panel-sub">Calculated strictly from real completed reports</p>
+                </div>
+              </div>
+              <div id="dashboard-risk-distribution" class="distribution-block">
+                <div class="empty-state empty-state-compact">
+                  <p>Insufficient data. No completed investigations have been recorded in this browser.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Provider Availability -->
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Provider Availability</h3>
+                <p class="panel-sub">Non-sensitive configuration flags returned by <code>GET /health</code></p>
+              </div>
+              <a class="btn btn-ghost btn-sm" href="/health" target="_blank" rel="noopener noreferrer">Raw JSON</a>
+            </div>
+            <div class="provider-grid" id="provider-grid">
+              {% for name, info in providers.items() %}
+              <div class="provider-row" data-provider="{{ name }}">
+                <div class="provider-row-main">
+                  <div class="provider-row-title">
+                    {% if name == 'gemini' %}Gemini AI{% elif name == 'youcom' %}You.com{% elif name == 'tavily' %}Tavily Search{% else %}{{ name | capitalize }}{% endif %}
+                  </div>
+                  <div class="provider-row-desc">
+                    {% if name == 'gemini' %}
+                      Multimodal reasoning &middot; <code>GEMINI_API_KEY</code>
+                    {% elif name == 'youcom' %}
+                      Live web verification &middot; <code>YDC_API_KEY</code>
+                    {% elif name == 'tavily' %}
+                      Supplemental evidence retrieval &middot; <code>TAVILY_API_KEY</code>
+                    {% endif %}
+                  </div>
+                </div>
+                <span class="badge {{ 'badge-success' if info.configured else 'badge-warning' }}" data-role="badge">
+                  {{ 'Configured' if info.configured else 'Not Configured' }}
+                </span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Privacy & Data Handling -->
+          <div class="panel privacy-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Privacy &amp; Data Handling</h3>
+                <p class="panel-sub">Transparent handling of submitted content</p>
+              </div>
+            </div>
+            <div class="privacy-grid">
+              <div class="privacy-item">
+                <h4>Never Share Credentials</h4>
+                <p>Do not submit passwords, one-time passcodes (OTPs), card CVVs, or bank account credentials.</p>
+              </div>
+              <div class="privacy-item">
+                <h4>External Provider Processing</h4>
+                <p>When live investigation is enabled, submitted text, URLs, or images are sent to configured AI and web search providers for analysis.</p>
+              </div>
+              <div class="privacy-item">
+                <h4>No Server-Side Storage Yet</h4>
+                <p>No backend database is attached. Optional investigation history is saved locally in this browser only and can be deleted at any time.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: INVESTIGATION WORKSPACE (also serves Message / URL / Screenshot focused modes) -->
+        <section class="view" id="view-investigate" data-view="investigate" aria-label="Investigation Workspace" hidden>
+          <div class="workspace-grid">
+            <div class="panel form-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 id="workspace-title">New Investigation</h2>
+                  <p class="panel-sub" id="workspace-sub">Submit a suspicious message, URL, or screenshot to run through <code>POST /api/investigate</code>.</p>
+                </div>
+              </div>
+
+              <!-- Input Mode Tabs -->
+              <div class="mode-tabs" role="tablist" aria-label="Investigation input modes">
+                <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" data-mode="message" id="tab-message">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                  Suspicious Message
+                </button>
+                <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="url" id="tab-url">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93"></path>
+                    <path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"></path>
+                  </svg>
+                  Suspicious URL
+                </button>
+                <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="screenshot" id="tab-screenshot">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                    <circle cx="8.5" cy="9.5" r="1.5"></circle>
+                    <path d="M21 15l-4.5-4.5L7 20"></path>
+                  </svg>
+                  Screenshot
+                </button>
+              </div>
+
+              <div class="callout callout-privacy" role="note">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="5" y="11" width="14" height="10" rx="2"></rect>
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+                </svg>
+                <span>
+                  <strong>Privacy notice:</strong> Never enter passwords, OTPs, or bank credentials.
+                  Submitted content is transmitted to configured external AI and search providers when live analysis is active.
+                </span>
+              </div>
+
+              <form id="investigation-form" novalidate>
+                <!-- Message Field -->
+                <div class="form-group" id="group-message">
+                  <label for="input-message" class="form-label">
+                    Suspicious Message Content
+                    <span class="label-hint">SMS, email, WhatsApp, job offer, or DM text</span>
+                  </label>
+                  <textarea
+                    id="input-message"
+                    name="text"
+                    rows="7"
+                    maxlength="10000"
+                    placeholder="Paste the suspicious message here (redact any personal passwords, OTPs, or account numbers)…"
+                    aria-describedby="message-meta"
+                  ></textarea>
+                  <div class="field-meta" id="message-meta">
+                    <span class="field-error" id="error-message" role="alert"></span>
+                    <span class="char-counter" id="message-char-count">0 / 10,000</span>
+                  </div>
+                </div>
+
+                <!-- URL Field -->
+                <div class="form-group" id="group-url">
+                  <label for="input-url" class="form-label">
+                    Suspicious URL
+                    <span class="label-hint" id="url-required-hint">Optional when message text is provided</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="input-url"
+                    name="url"
+                    inputmode="url"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="https://example-verification-portal.invalid/login"
+                    aria-describedby="url-safety-note error-url"
+                  />
+                  <div class="field-meta">
+                    <span class="muted-inline" id="url-safety-note">Submitted URLs are never opened automatically or rendered as clickable links.</span>
+                  </div>
+                  <span class="field-error" id="error-url" role="alert"></span>
+                </div>
+
+                <!-- Screenshot Upload Field -->
+                <div class="form-group" id="group-screenshot">
+                  <label for="input-image" class="form-label">
+                    Screenshot Upload
+                    <span class="label-hint">PNG, JPEG, or WebP &middot; Max 8 MB (API contract field: <code>image</code>)</span>
+                  </label>
+                  <div class="upload-zone" id="upload-zone" tabindex="0" role="button" aria-label="Upload suspicious screenshot image">
+                    <input type="file" id="input-image" name="image" accept="image/png,image/jpeg,image/webp" class="sr-only" />
+                    <div class="upload-prompt" id="upload-prompt">
+                      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                      </svg>
+                      <span class="upload-title">Drop screenshot here or click to browse</span>
+                      <span class="upload-sub">Client-side preview only until uploaded on Analyze</span>
+                    </div>
+                    <div class="upload-preview" id="upload-preview" hidden>
+                      <img id="upload-preview-img" alt="Selected screenshot preview" />
+                      <div class="upload-preview-meta">
+                        <span id="upload-file-name"></span>
+                        <span id="upload-file-size" class="muted"></span>
+                        <button type="button" class="btn btn-ghost btn-sm" id="remove-image-btn">Remove image</button>
+                      </div>
+                    </div>
+                  </div>
+                  <span class="field-error" id="error-image" role="alert"></span>
+                </div>
+
+                <!-- Options Row -->
+                <div class="options-row">
+                  <label class="toggle-control" for="toggle-deep-research">
+                    <input type="checkbox" id="toggle-deep-research" name="deep_research" />
+                    <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+                    <span class="toggle-text">
+                      <strong>Deep Research</strong>
+                      <small>Requests extended web verification if supported by backend</small>
+                    </span>
+                  </label>
+
+                  <div class="language-control">
+                    <label for="select-language" class="form-label-sm">Language</label>
+                    <select id="select-language" disabled aria-disabled="true" title="Language selection is not yet supported by the backend API contract">
+                      <option value="auto" selected>Auto (Unsupported by current API)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary" id="analyze-btn">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="7"></circle>
+                      <line x1="20" y1="20" x2="16.5" y2="16.5"></line>
+                    </svg>
+                    <span id="analyze-btn-label">Analyze Submission</span>
+                  </button>
+                  <button type="button" class="btn btn-secondary" id="reset-form-btn">Clear / Reset</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Side Guidance / Context Column -->
+            <aside class="workspace-aside" aria-label="Investigation context">
+              <div class="panel">
+                <h3>Investigation Pipeline</h3>
+                <p class="panel-sub">Eight modular capabilities represented in this workspace:</p>
+                <ol class="module-list">
+                  <li><span>1</span> Input Validation &amp; Redaction Notice</li>
+                  <li><span>2</span> Message &amp; Claim Extraction</li>
+                  <li><span>3</span> Static URL Structural Inspection</li>
+                  <li><span>4</span> Screenshot Evidence Handling</li>
+                  <li><span>5</span> Live Web Evidence (You.com)</li>
+                  <li><span>6</span> Identity Verification Check</li>
+                  <li><span>7</span> Transparent Risk Assessment</li>
+                  <li><span>8</span> Safety Recommendations &amp; Limits</li>
+                </ol>
+              </div>
+
+              <div class="panel">
+                <h3>API Contract Status</h3>
+                <p class="panel-sub">Endpoint: <code>POST /api/investigate</code></p>
+                <p class="aside-copy">
+                  This frontend submits directly to the documented backend contract.
+                  If the backend returns HTTP <code>501</code>, <code>503</code>, <code>429</code>, or a partial report,
+                  the exact status is displayed without fabricating AI results.
+                </p>
+              </div>
+            </aside>
+          </div>
+
+          <!-- Loading State (Honest Indeterminate — NO fake stage simulation) -->
+          <div class="panel loading-panel" id="investigation-loading" role="status" aria-live="polite" hidden>
+            <div class="loading-header">
+              <div class="spinner" aria-hidden="true"></div>
+              <div class="loading-copy">
+                <h3>Running Investigation Request…</h3>
+                <p id="loading-detail">Waiting for response from <code>POST /api/investigate</code>. Progress stages are shown only when reported by the backend.</p>
+              </div>
+              <span class="elapsed-badge" id="loading-elapsed">0s</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="cancel-request-btn">Cancel</button>
+            </div>
+            <div class="indeterminate-bar" aria-hidden="true">
+              <div class="indeterminate-bar-fill"></div>
+            </div>
+            <div class="skeleton-grid" aria-hidden="true">
+              <div class="skeleton skeleton-card"></div>
+              <div class="skeleton skeleton-card"></div>
+              <div class="skeleton skeleton-card"></div>
+            </div>
+            <div id="backend-stages-container" hidden></div>
+          </div>
+
+          <!-- Error / Honest Unavailable Panel -->
+          <div class="panel error-panel" id="investigation-error" role="alert" hidden>
+            <div class="error-panel-header">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              <div>
+                <h3 id="error-panel-title">Investigation Unavailable</h3>
+                <span class="error-code-badge" id="error-panel-code"></span>
+              </div>
+            </div>
+            <p id="error-panel-message"></p>
+            <div class="error-panel-meta" id="error-panel-meta"></div>
+            <div class="error-panel-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="error-retry-btn">Try Again</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-nav="safety">Open Safety Center</button>
+            </div>
+          </div>
+
+          <!-- Investigation Results Report (8 Sections A–H) -->
+          <div class="report-wrapper" id="investigation-report" hidden aria-label="Investigation Report">
+            <div class="report-banner panel">
+              <div class="report-banner-brand">
+                <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="ScamShield AI" width="36" height="36" />
+                <div>
+                  <span class="eyebrow">ScamShield AI &middot; Investigation Report</span>
+                  <h2 id="report-heading">Assessment Summary</h2>
+                  <p class="muted" id="report-timestamp"></p>
+                </div>
+              </div>
+              <div class="report-banner-actions">
+                <span class="badge" id="report-status-badge"></span>
+                <button type="button" class="btn btn-secondary btn-sm" id="print-report-btn">Print Report</button>
+              </div>
+            </div>
+
+            <!-- A. Risk Assessment -->
+            <section class="panel report-section" id="report-risk" aria-labelledby="risk-heading">
+              <div class="section-label-row">
+                <span class="section-letter">A</span>
+                <h3 id="risk-heading">Risk Assessment</h3>
+              </div>
+              <div class="risk-layout">
+                <div class="risk-gauge-wrap">
+                  <svg class="risk-gauge" viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="Risk assessment indicator">
+                    <circle cx="70" cy="70" r="56" fill="none" stroke="#27272A" stroke-width="12"></circle>
+                    <circle id="risk-gauge-arc" cx="70" cy="70" r="56" fill="none" stroke="#71717A" stroke-width="12" stroke-linecap="round" stroke-dasharray="351.86" stroke-dashoffset="351.86" transform="rotate(-90 70 70)"></circle>
+                    <text x="70" y="66" text-anchor="middle" class="gauge-value" id="risk-gauge-value">—</text>
+                    <text x="70" y="88" text-anchor="middle" class="gauge-sub" id="risk-gauge-label">UNKNOWN</text>
+                  </svg>
+                </div>
+                <div class="risk-details">
+                  <div class="risk-badges">
+                    <span class="badge" id="risk-category-badge">Inconclusive</span>
+                    <span class="muted" id="risk-verdict-text"></span>
+                  </div>
+                  <p id="risk-summary-text" class="risk-summary"></p>
+                  <ul id="risk-reasons-list" class="clean-list"></ul>
+                  <p class="disclaimer-note">
+                    This score is an investigative assessment based on available signals and is not a calibrated probability of fraud.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <div class="report-two-col">
+              <!-- B. Detected Warning Signs -->
+              <section class="panel report-section" id="report-warning-signs" aria-labelledby="warnings-heading">
+                <div class="section-label-row">
+                  <span class="section-letter">B</span>
+                  <h3 id="warnings-heading">Detected Warning Signs</h3>
+                </div>
+                <div id="warning-signs-content" class="stack-list"></div>
+              </section>
+
+              <!-- C. Extracted Claims -->
+              <section class="panel report-section" id="report-claims" aria-labelledby="claims-heading">
+                <div class="section-label-row">
+                  <span class="section-letter">C</span>
+                  <h3 id="claims-heading">Extracted Claims</h3>
+                </div>
+                <div id="claims-content" class="stack-list"></div>
+              </section>
+            </div>
+
+            <!-- D. Live Evidence -->
+            <section class="panel report-section" id="report-evidence" aria-labelledby="live-evidence-heading">
+              <div class="section-label-row">
+                <span class="section-letter">D</span>
+                <h3 id="live-evidence-heading">Live Evidence</h3>
+                <button type="button" class="btn btn-ghost btn-sm push-right" data-nav="evidence">Open Evidence Workspace</button>
+              </div>
+              <div id="report-evidence-content" class="evidence-cards"></div>
+            </section>
+
+            <div class="report-two-col">
+              <!-- E. Identity Verification -->
+              <section class="panel report-section" id="report-identity" aria-labelledby="identity-report-heading">
+                <div class="section-label-row">
+                  <span class="section-letter">E</span>
+                  <h3 id="identity-report-heading">Identity Verification</h3>
+                </div>
+                <div id="report-identity-content"></div>
+              </section>
+
+              <!-- F. URL Intelligence -->
+              <section class="panel report-section" id="report-urls" aria-labelledby="url-report-heading">
+                <div class="section-label-row">
+                  <span class="section-letter">F</span>
+                  <h3 id="url-report-heading">URL Intelligence</h3>
+                </div>
+                <p class="muted small-note">Submitted URLs are rendered strictly as non-clickable text for your safety.</p>
+                <div id="report-urls-content" class="stack-list"></div>
+              </section>
+            </div>
+
+            <div class="report-two-col">
+              <!-- G. Recommended Actions -->
+              <section class="panel report-section" id="report-recommendations" aria-labelledby="actions-heading">
+                <div class="section-label-row">
+                  <span class="section-letter">G</span>
+                  <h3 id="actions-heading">Recommended Actions</h3>
+                </div>
+                <ul id="report-recommendations-list" class="action-list"></ul>
+              </section>
+
+              <!-- H. Limitations -->
+              <section class="panel report-section" id="report-limitations" aria-labelledby="limitations-heading">
+                <div class="section-label-row">
+                  <span class="section-letter">H</span>
+                  <h3 id="limitations-heading">Limitations &amp; Uncertainties</h3>
+                </div>
+                <ul id="report-limitations-list" class="clean-list"></ul>
+              </section>
+            </div>
+          </div>
+
+          <!-- Context Panel shown only when URL Intelligence nav item is selected & report has findings -->
+          <div class="panel" id="url-intel-summary-panel" hidden>
+            <div class="panel-header">
+              <div>
+                <h3>Latest URL Intelligence Findings</h3>
+                <p class="panel-sub">Non-clickable structural findings from your most recent investigation report</p>
+              </div>
+            </div>
+            <div id="url-intel-standalone-content"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: IDENTITY VERIFICATION -->
+        <section class="view" id="view-identity" data-view="identity" aria-label="Identity Verification" hidden>
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Identity Verification</h2>
+                <p class="panel-sub">Compare claimed brand or organization identities against verified evidence returned by the backend.</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" data-nav="investigate">New Investigation</button>
+            </div>
+            <div id="identity-view-content">
+              <div class="empty-state">
+                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                  <circle cx="9" cy="11" r="2.2"></circle>
+                  <path d="M6.5 16c.6-1.4 1.6-2 2.5-2s1.9.6 2.5 2"></path>
+                  <line x1="14" y1="10" x2="18.5" y2="10"></line>
+                </svg>
+                <h4>No identity verification data yet</h4>
+                <p>Run an investigation to inspect claimed identities, official records, supporting evidence, and conflicts returned by the backend.</p>
+                <button type="button" class="btn btn-primary btn-sm" data-nav="investigate">Start New Investigation</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: EVIDENCE INTELLIGENCE -->
+        <section class="view" id="view-evidence" data-view="evidence" aria-label="Evidence Intelligence" hidden>
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Evidence Intelligence</h2>
+                <p class="panel-sub">Inspect, search, and filter actual sources returned by You.com and Tavily during investigations.</p>
+              </div>
+              <span class="muted" id="evidence-count-label">0 sources</span>
+            </div>
+
+            <div class="filter-bar" role="search" aria-label="Filter evidence sources">
+              <div class="filter-field filter-search">
+                <label for="evidence-search" class="sr-only">Search evidence</label>
+                <input type="search" id="evidence-search" placeholder="Search title, domain, excerpt, or claim…" />
+              </div>
+              <div class="filter-field">
+                <label for="evidence-filter-stance" class="sr-only">Filter by verification stance</label>
+                <select id="evidence-filter-stance">
+                  <option value="all">All stances</option>
+                  <option value="supporting">Supporting</option>
+                  <option value="conflicting">Conflicting</option>
+                  <option value="unverified">Unverified</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label for="evidence-filter-provider" class="sr-only">Filter by provider</label>
+                <select id="evidence-filter-provider">
+                  <option value="all">All providers</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label for="evidence-filter-category" class="sr-only">Filter by category</label>
+                <select id="evidence-filter-category">
+                  <option value="all">All categories</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="evidence-reset-filters-btn">Reset</button>
+            </div>
+
+            <div id="evidence-workspace-content">
+              <div class="empty-state">
+                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 6h16"></path>
+                  <path d="M4 12h16"></path>
+                  <path d="M4 18h10"></path>
+                  <circle cx="18" cy="18" r="2.5"></circle>
+                </svg>
+                <h4>No live evidence collected</h4>
+                <p>ScamShield AI never displays placeholder citations. Run an investigation with live backend evidence retrieval to explore verified sources here.</p>
+                <button type="button" class="btn btn-primary btn-sm" data-nav="investigate">Start New Investigation</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: INVESTIGATION HISTORY -->
+        <section class="view" id="view-history" data-view="history" aria-label="Investigation History" hidden>
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Investigation History</h2>
+                <p class="panel-sub">Server-side database persistence is not implemented. Optional metadata &amp; reports can be retained locally in this browser only.</p>
+              </div>
+              <div class="history-controls">
+                <label class="toggle-control toggle-compact" for="toggle-local-history">
+                  <input type="checkbox" id="toggle-local-history" />
+                  <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+                  <span class="toggle-text"><strong>Save locally</strong></span>
+                </label>
+                <button type="button" class="btn btn-ghost btn-sm" id="clear-history-btn" disabled>Clear All</button>
+              </div>
+            </div>
+
+            <div class="callout callout-info" role="note">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <span>Raw submitted message bodies and screenshots are never stored in browser history. Only completed report summaries and non-sensitive metadata are kept when <strong>Save locally</strong> is enabled.</span>
+            </div>
+
+            <div id="history-content">
+              <div class="empty-state">
+                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <polyline points="12 7 12 12 15.5 14"></polyline>
+                </svg>
+                <h4>No retained investigations</h4>
+                <p>Completed investigations saved locally will appear here with date, input type, risk level, and delete controls.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: SAFETY CENTER -->
+        <section class="view" id="view-safety" data-view="safety" aria-label="Safety Center" hidden>
+          <div class="panel safety-intro">
+            <h2>Safety Center</h2>
+            <p class="panel-sub">Practical guidance for recognizing digital fraud patterns and verifying suspicious outreach independently.</p>
+          </div>
+
+          <div class="safety-grid">
+            <article class="panel safety-card">
+              <div class="safety-card-head">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                  <line x1="12" y1="9" x2="12" y2="13"></line>
+                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+                <h3>Common Phishing Warning Signs</h3>
+              </div>
+              <ul class="clean-list">
+                <li>Artificial urgency threatening account closure, legal action, or missed deliveries.</li>
+                <li>Generic greetings combined with requests to sign in through an embedded link.</li>
+                <li>Lookalike domains using extra words, hyphens, misspelled letters, or punycode.</li>
+                <li>Unexpected attachments or requests to disclose one-time verification codes.</li>
+              </ul>
+            </article>
+
+            <article class="panel safety-card">
+              <div class="safety-card-head">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="7" width="18" height="13" rx="2"></rect>
+                  <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+                <h3>Recruitment Scams</h3>
+              </div>
+              <ul class="clean-list">
+                <li>Immediate job offers without a verifiable interview process.</li>
+                <li>Requests to pay upfront for equipment, training, onboarding, or background checks.</li>
+                <li>Recruiters using personal free email addresses instead of the company's domain.</li>
+                <li>Unrealistic pay for minimal hours or vague task-based work descriptions.</li>
+              </ul>
+            </article>
+
+            <article class="panel safety-card">
+              <div class="safety-card-head">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="9" cy="21" r="1"></circle>
+                  <circle cx="20" cy="21" r="1"></circle>
+                  <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"></path>
+                </svg>
+                <h3>Fake Online Shopping Websites</h3>
+              </div>
+              <ul class="clean-list">
+                <li>Deeply discounted prices far below typical retail value across every item.</li>
+                <li>Missing, copied, or vague return policies and physical contact details.</li>
+                <li>Checkout flows pushing irreversible transfers or unusual payment rails.</li>
+                <li>Storefronts with mismatched brand logos, broken links, or poor policy grammar.</li>
+              </ul>
+            </article>
+
+            <article class="panel safety-card">
+              <div class="safety-card-head">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                  <line x1="2" y1="10" x2="22" y2="10"></line>
+                </svg>
+                <h3>Suspicious Payment Requests</h3>
+              </div>
+              <ul class="clean-list">
+                <li>Demands to pay using gift cards, cryptocurrency, or instant wire transfers.</li>
+                <li>Pressure to bypass official marketplace escrow or invoice systems.</li>
+                <li>Unexpected changes to previously verified banking or payment instructions.</li>
+                <li>Overpayment claims asking you to refund the difference immediately.</li>
+              </ul>
+            </article>
+
+            <article class="panel safety-card">
+              <div class="safety-card-head">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3l7 3v6c0 4.8-3 8.4-7 9.8C8 20.4 5 16.8 5 12V6l7-3z"></path>
+                  <circle cx="12" cy="11" r="2"></circle>
+                </svg>
+                <h3>Brand Impersonation</h3>
+              </div>
+              <ul class="clean-list">
+                <li>Messages mimicking banks, carriers, or platforms using subdomains or lookalike hosts.</li>
+                <li>Official logos or screenshots reused without verifiable domain ownership.</li>
+                <li>Spoofed sender names that differ from the actual reply-to email address.</li>
+                <li>Links that obscure the destination behind URL shorteners or embedded userinfo.</li>
+              </ul>
+            </article>
+
+            <article class="panel safety-card">
+              <div class="safety-card-head">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <h3>Safe Verification Practices</h3>
+              </div>
+              <ul class="clean-list">
+                <li>Navigate to an organization's official site via a bookmark or typed URL — never via the suspicious link.</li>
+                <li>Confirm urgent payment or account requests through a separate, known channel.</li>
+                <li>Never share passwords, OTPs, PINs, or recovery codes with inbound callers or messages.</li>
+                <li>Keep multi-factor authentication enabled on email, financial, and work accounts.</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <div class="footer-left">
+          <span><strong>ScamShield AI</strong> &middot; Investigate Before You Trust.</span>
+        </div>
+        <div class="footer-right">
+          <span>Team SwagBoys &middot; Hack the Flame 2.0 &middot; You.com Track</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

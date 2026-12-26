@@ -1,0 +1,35 @@
+{% extends "app_base.html" %}
+{% block title %}Investigation Analytics — Admin{% endblock %}
+{% block page_title %}Investigation &amp; Provider Analytics{% endblock %}
+{% block page_subtitle %}Privacy-preserving aggregate counts (no user message text displayed){% endblock %}
+{% block content %}
+<div class="metrics-grid">
+  <div class="panel metric-panel"><span class="metric-label">Total Investigations</span><span class="metric-value">{{ total }}</span></div>
+  <div class="panel metric-panel"><span class="metric-label">Copilot Messages</span><span class="metric-value">{{ copilot_total }}</span></div>
+  <div class="panel metric-panel"><span class="metric-label">QR Investigations</span><span class="metric-value">{{ qr_total }}</span></div>
+  <div class="panel metric-panel"><span class="metric-label">Languages Detected</span><span class="metric-value">{{ by_language|length }}</span></div>
+</div>
+
+<div class="two-col">
+  <div class="panel">
+    <h3>By Scam Category</h3>
+    <div class="stack-sm" style="margin-top:10px;">
+      {% for cat, cnt in by_category %}
+        <div class="provider-row"><span>{{ cat }}</span><strong>{{ cnt }}</strong></div>
+      {% else %}<p class="muted">No records yet.</p>{% endfor %}
+    </div>
+    <h4 style="margin:14px 0 8px;">By Language</h4>
+    <div class="stack-sm">{% for k, v in by_language.items() %}<div class="provider-row"><span>{{ k|upper }}</span><strong>{{ v }}</strong></div>{% else %}<p class="muted">No records yet.</p>{% endfor %}</div>
+  </div>
+  <div class="panel">
+    <h3>Provider Success &amp; Failure</h3>
+    <div class="stack-sm" style="margin-top:10px;">
+      {% for prov, ok_cnt, err_cnt in provider_stats %}
+        <div class="provider-row"><span>{{ prov|upper }}</span><span><span class="badge badge-success">{{ ok_cnt }} OK</span> <span class="badge badge-danger">{{ err_cnt }} ERR</span></span></div>
+      {% else %}<p class="muted">No provider metrics logged yet.</p>{% endfor %}
+    </div>
+    <h4 style="margin:14px 0 8px;">By Risk Level</h4>
+    <div class="stack-sm">{% for k, v in by_risk.items() %}<div class="provider-row"><span>{{ k }}</span><strong>{{ v }}</strong></div>{% else %}<p class="muted">No records yet.</p>{% endfor %}</div>
+  </div>
+</div>
+{% endblock %}

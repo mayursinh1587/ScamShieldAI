@@ -1,0 +1,73 @@
+{% extends "app_base.html" %}
+{% block title %}You're Now a Pro Member — {{ app_name }}{% endblock %}
+{% block page_title %}Payment Confirmed{% endblock %}
+{% block page_subtitle %}Your Pro subscription is active and ready to use{% endblock %}
+{% block content %}
+<div class="panel success-hero">
+  <div style="display:flex;justify-content:center;margin-bottom:14px;">
+    <img src="{{ url_for('static', filename='images/logo-dark-official.png') }}" alt="ScamShield AI" class="brand-logo-img brand-logo-report logo-for-dark" />
+    <img src="{{ url_for('static', filename='images/logo-light-official.png') }}" alt="ScamShield AI" class="brand-logo-img brand-logo-report logo-for-light" />
+  </div>
+  <div class="success-check" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
+  <div>
+    <span class="badge badge-success" style="margin-bottom:12px;">Payment Verified</span>
+  </div>
+  <h1>You're now a Pro member</h1>
+  <p class="panel-sub" style="margin-top:8px;max-width:52ch;margin-inline:auto;">
+    Your Razorpay payment was verified server-side and all Pro investigation features are unlocked immediately.
+  </p>
+
+  <div class="success-stats">
+    <div class="success-stat">
+      <span>Verified Amount</span>
+      <strong>Rs. {{ (payment.amount_paise / 100)|round(2) }}</strong>
+    </div>
+    <div class="success-stat">
+      <span>Subscription Expiry</span>
+      <strong>{{ entitlements.expires_at[:10] if entitlements.expires_at else '—' }}</strong>
+    </div>
+    <div class="success-stat">
+      <span>Remaining Allowance</span>
+      <strong>{{ entitlements.remaining }} / {{ entitlements.limit }}</strong>
+    </div>
+  </div>
+
+  <div class="subcard" style="text-align:left;margin-bottom:22px;">
+    <h4>Unlocked Premium Features</h4>
+    <div class="flag-row" style="margin-top:10px;">
+      <span class="badge badge-success">100 / month investigations</span>
+      <span class="badge badge-success">AI Investigation Copilot</span>
+      <span class="badge badge-success">Screenshot Analysis</span>
+      <span class="badge badge-success">QR Code Investigation</span>
+      <span class="badge badge-success">Deep You.com Research</span>
+      <span class="badge badge-success">Impersonation Intelligence</span>
+      <span class="badge badge-success">Evidence Connection Graph</span>
+      <span class="badge badge-success">PDF &amp; Shareable Reports</span>
+    </div>
+  </div>
+
+  <div class="form-actions" style="justify-content:center;margin-bottom:22px;">
+    <a href="{{ url_for('app_routes.investigate_page') }}" class="btn btn-primary">Start Investigation</a>
+    <a href="{{ url_for('app_routes.dashboard') }}" class="btn btn-secondary">Go to Dashboard</a>
+    <a href="{{ url_for('app_routes.payment_receipt', payment_id=payment.id) }}" class="btn btn-ghost">Download Receipt</a>
+  </div>
+
+  <details class="subcard" style="text-align:left;">
+    <summary style="cursor:pointer;font-weight:600;font-size:14px;">Transaction Details</summary>
+    <div class="table-wrap" style="margin-top:12px;">
+      <table class="data-table">
+        <tbody>
+          <tr><th>Receipt Number</th><td><code>{{ payment.receipt_number }}</code></td></tr>
+          <tr><th>Razorpay Order ID</th><td><code>{{ payment.razorpay_order_id }}</code></td></tr>
+          <tr><th>Razorpay Payment ID</th><td><code>{{ payment.razorpay_payment_id or '—' }}</code></td></tr>
+          <tr><th>Currency</th><td>{{ payment.currency }}</td></tr>
+          <tr><th>Status</th><td><span class="badge badge-success">{{ payment.status|upper }}</span></td></tr>
+          <tr><th>Verified At</th><td>{{ payment.verified_at.strftime('%d %b %Y, %H:%M UTC') if payment.verified_at else '—' }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</div>
+{% endblock %}

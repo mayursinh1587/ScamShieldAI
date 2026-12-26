@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Shared Investigation Report — {{ app_name }}{% endblock %}
+{% block content %}
+<section class="container section-block narrow">
+  <div class="callout">
+    <strong>Shared Redacted Report</strong> &middot; Reference: <code>{{ inv.public_id }}</code> &middot; Private user inputs are excluded from shared views.
+  </div>
+  <div class="panel">
+    <span class="eyebrow">{{ inv.category }}</span>
+    <h1 style="margin:4px 0 8px;">Risk Level: {{ inv.risk_level }}{% if inv.risk_score is not none %} ({{ inv.risk_score }}/100){% endif %}</h1>
+    <p>{{ inv.summary }}</p>
+    <p class="muted"><em>This score is an investigative assessment, not a calibrated probability of fraud.</em></p>
+    <hr class="divider" />
+    <h3>Evidence Quality</h3>
+    <p class="muted">Sufficiency: <strong>{{ inv.evidence_sufficiency }}</strong> &middot; Source quality: <strong>{{ inv.source_quality }}</strong> &middot; Detected language: <strong>{{ inv.detected_language|upper }}</strong></p>
+    <h3 style="margin-top:14px;">Warning Signs</h3>
+    <ul class="clean-list">{% for w in report.warning_signs %}<li><strong>[{{ w.severity }}] {{ w.title }}</strong> — {{ w.explanation }}</li>{% else %}<li>None reported.</li>{% endfor %}</ul>
+    <h3 style="margin-top:14px;">Evidence Citations</h3>
+    <ul class="clean-list">{% for ev in report.evidence %}<li><strong>[{{ ev.id }}] {{ ev.title }}</strong> ({{ ev.domain }}) — <a href="{{ ev.url }}" target="_blank" rel="noopener noreferrer">Source</a></li>{% else %}<li>No citations attached.</li>{% endfor %}</ul>
+    <h3 style="margin-top:14px;">Recommended Actions</h3>
+    <ul class="clean-list">{% for r in report.recommendations %}<li>{{ r }}</li>{% endfor %}</ul>
+    <h3 style="margin-top:14px;">Limitations</h3>
+    <ul class="clean-list">{% for l in report.limitations %}<li>{{ l }}</li>{% else %}<li>None reported.</li>{% endfor %}</ul>
+  </div>
+</section>
+{% endblock %}

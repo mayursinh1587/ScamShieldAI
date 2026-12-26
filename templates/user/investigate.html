@@ -1,0 +1,147 @@
+{% extends "app_base.html" %}
+{% block title %}New Investigation — {{ app_name }}{% endblock %}
+{% block page_title %}Investigation Workspace{% endblock %}
+{% block page_subtitle %}Quota remaining: {{ remaining }} / {{ plan.monthly_limit }} ({{ plan.name }} plan){% endblock %}
+{% block content %}
+<div class="workspace-grid">
+  <div class="panel">
+    <div class="mode-tabs" role="tablist" aria-label="Investigation mode">
+      <button type="button" class="mode-tab {{ 'is-active' if initial_mode == 'message' }}" data-mode="message">Message</button>
+      <button type="button" class="mode-tab {{ 'is-active' if initial_mode == 'url' }}" data-mode="url">URL</button>
+      <button type="button" class="mode-tab {{ 'is-active' if initial_mode == 'screenshot' }}" data-mode="screenshot">Screenshot {% if not plan.screenshot_analysis %}(Pro){% endif %}</button>
+    </div>
+
+    <div class="callout">
+      <strong>Privacy Notice:</strong> Never paste passwords, OTPs, CVVs, or bank credentials. Submitted text is sent to Gemini AI and derived search queries run on You.com and Tavily.
+    </div>
+
+    <form id="inv-form" data-endpoint="{{ url_for('app_routes.api_investigate') }}" data-plan="{{ plan.key }}" data-can-screenshot="{{ 'true' if plan.screenshot_analysis else 'false' }}" data-can-deep="{{ 'true' if plan.deep_research else 'false' }}" novalidate>
+      <div class="form-group" id="group-message">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <label class="form-label" for="inv-text">Suspicious message, email, job offer, or UPI request</label>
+          <span class="muted" id="inv-char-count">0 / 10,000</span>
+        </div>
+        <textarea id="inv-text" rows="7" maxlength="10000" placeholder="Paste the suspicious text here (redact personal codes/passwords)…"></textarea>
+        <span class="field-error" id="err-text" role="alert"></span>
+      </div>
+
+      <div class="form-group" id="group-url">
+        <label class="form-label" for="inv-url">Suspicious URL (optional unless URL mode)</label>
+        <input type="text" id="inv-url" autocomplete="off" spellcheck="false" placeholder="https://example.invalid/verify" />
+        <span class="muted">Inspected statically only — never fetched or rendered as a clickable link.</span>
+        <span class="field-error" id="err-url" role="alert"></span>
+      </div>
+
+      <div class="form-group" id="group-screenshot">
+        <label class="form-label" for="inv-image">Screenshot analysis (PNG, JPEG, WebP &middot; max 8 MB)</label>
+        {% if plan.screenshot_analysis %}
+          <div class="upload-zone" id="upload-zone" tabindex="0" role="button" aria-label="Drop screenshot here or click to browse">
+            <input type="file" id="inv-image" accept="image/png,image/jpeg,image/webp" class="sr-only" />
+            <div id="upload-prompt" class="upload-prompt">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Drop screenshot here or click to browse</span>
+              <span class="muted">Validated server-side with Pillow</span>
+            </div>
+            <div id="img-preview-wrap" class="upload-preview" hidden>
+              <img id="img-preview" alt="Uploaded screenshot preview" />
+              <div class="upload-preview-meta">
+                <strong id="img-file-name"></strong>
+                <span class="muted" id="img-file-size"></span>
+                <button type="button" class="btn btn-ghost btn-sm" id="img-remove-btn">Remove</button>
+              </div>
+            </div>
+          </div>
+          <span class="field-error" id="err-image" role="alert"></span>
+        {% else %}
+          <div class="callout">Screenshot multimodal analysis requires <strong>Pro</strong> or <strong>Enterprise</strong>. <a href="{{ url_for('app_routes.billing') }}">Upgrade in Billing</a>.</div>
+        {% endif %}
+      </div>
+
+      <div class="options-row">
+        <label class="checkbox-row">
+          <input type="checkbox" id="inv-deep" {% if not plan.deep_research %}disabled{% endif %} />
+          <span><strong>Deep You.com Research</strong> {% if not plan.deep_research %}<span class="muted">(Pro/Enterprise)</span>{% endif %}</span>
+        </label>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <label class="muted" for="inv-lang">Report Language:</label>
+          <select id="inv-lang" style="width:auto;min-width:130px;">
+            <option value="auto" selected>Auto-detect</option>
+            {% for code, label in languages.items() %}
+              <option value="{{ code }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% if plan.team_workspace %}
+        <label class="checkbox-row">
+          <input type="checkbox" id="inv-share-org" />
+          <span>Share report with organization team</span>
+        </label>
+        {% endif %}
+      </div>
+
+      <div id="privacy-preview-box" class="callout" hidden>
+        <strong>Privacy Redaction Preview:</strong> <span id="privacy-preview-text"></span>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="inv-submit">Run Live Investigation</button>
+        <button type="button" class="btn btn-secondary" id="privacy-preview-btn">Preview Redactions</button>
+        <button type="button" class="btn btn-ghost" id="inv-reset">Clear</button>
+      </div>
+    </form>
+  </div>
+
+  <aside class="stack-md">
+    <div class="panel">
+      <h3>Pipeline Stages</h3>
+      <p class="panel-sub">Real stages reported by the backend on completion:</p>
+      <ol class="module-list" id="stage-list">
+        <li><span>1</span> Understanding submitted content</li>
+        <li><span>2</span> Static URL &amp; phishing inspection</li>
+        <li><span>3</span> Searching live evidence (You.com)</li>
+        <li><span>4</span> Evaluating source credibility (Tavily)</li>
+        <li><span>5</span> Calculating explainable risk score</li>
+        <li><span>6</span> Generating report &amp; citations</li>
+      </ol>
+    </div>
+    <div class="panel">
+      <h3>Your Entitlements</h3>
+      <p class="panel-sub">{{ plan.name }} &middot; {{ remaining }}/{{ plan.monthly_limit }} left</p>
+      <ul class="clean-list" style="margin-top:10px;">
+        <li>Message &amp; URL Analysis: <strong>Enabled</strong></li>
+        <li>Screenshot AI: <strong>{{ 'Enabled' if plan.screenshot_analysis else 'Pro' }}</strong></li>
+        <li>Deep You.com Research: <strong>{{ 'Enabled' if plan.deep_research else 'Pro' }}</strong></li>
+        <li>Identity Verification: <strong>{{ 'Enabled' if plan.identity_verification else 'Pro' }}</strong></li>
+        <li>PDF Report Export: <strong>{{ 'Enabled' if plan.pdf_reports else 'Pro' }}</strong></li>
+      </ul>
+    </div>
+  </aside>
+</div>
+
+<div class="panel" id="inv-loading" hidden style="margin-top:18px;">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div class="spinner"></div>
+    <div style="flex:1;">
+      <h3>Running live investigation…</h3>
+      <p class="muted">Waiting for backend response from Gemini, You.com, and Tavily. Progress is indeterminate until the backend returns actual stages.</p>
+    </div>
+    <span class="elapsed-badge" id="inv-elapsed">0s</span>
+  </div>
+  <div class="indeterminate-bar" style="margin-top:12px;"><div class="indeterminate-bar-fill"></div></div>
+  <div class="skeleton-grid" style="margin-top:14px;" aria-hidden="true">
+    <div class="skeleton skeleton-card"></div>
+    <div class="skeleton skeleton-card"></div>
+    <div class="skeleton skeleton-card"></div>
+  </div>
+</div>
+
+<div class="panel error-panel" id="inv-error" role="alert" hidden style="margin-top:18px;">
+  <h3 id="inv-err-title">Investigation Error</h3>
+  <p id="inv-err-msg"></p>
+</div>
+
+<div id="inv-result" hidden style="margin-top:18px;"></div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/investigate.js') }}" defer></script>
+{% endblock %}

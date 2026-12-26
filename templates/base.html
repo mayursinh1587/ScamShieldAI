@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+  <title>{% block title %}{{ app_name }} — AI Scam &amp; Phishing Investigation Platform{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}ScamShield AI helps you verify suspicious messages, phishing URLs, fake job offers, UPI payment requests, QR codes, and screenshots with real-time AI and live web evidence.{% endblock %}" />
+  <meta name="keywords" content="{% block meta_keywords %}scam checker, phishing link detector, AI fraud detection, UPI scam verifier, QR code scanner, fake job offer checker, cyber safety tool, ScamShield AI{% endblock %}" />
+  <meta name="robots" content="{% block meta_robots %}index, follow{% endblock %}" />
+  <link rel="canonical" href="{{ request.base_url }}" />
+
+  <!-- Open Graph -->
+  <meta property="og:site_name" content="{{ app_name }}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{% block og_title %}{{ self.title() }}{% endblock %}" />
+  <meta property="og:description" content="{% block og_description %}{{ self.meta_description() }}{% endblock %}" />
+  <meta property="og:url" content="{{ request.base_url }}" />
+  <meta property="og:image" content="{{ url_for('static', filename='images/logo-dark-official.png', _external=True) }}" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{{ self.title() }}" />
+  <meta name="twitter:description" content="{{ self.meta_description() }}" />
+  <meta name="twitter:image" content="{{ url_for('static', filename='images/logo-dark-official.png', _external=True) }}" />
+
+  <meta name="theme-color" content="#0284c7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}" />
+  <script>
+    (function(){try{var p=localStorage.getItem('scamshield_theme_pref_v2')||'dark';var t=p==='system'?(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):p;document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/platform.css') }}" />
+  {% block structured_data %}{% endblock %}
+</head>
+<body class="pub-body glass-all-body {% block body_class %}{% endblock %}">
+  <div class="glass-ambient-bg" aria-hidden="true"></div>
+  <header class="pub-header glass-pub-header">
+    <div class="container pub-nav">
+      <a href="{{ url_for('public.landing') }}" class="brand-link" aria-label="ScamShield AI Home">
+        <img src="{{ url_for('static', filename='images/logo-dark-official.png') }}" alt="ScamShield AI" class="brand-logo-img brand-logo-nav logo-for-dark" />
+        <img src="{{ url_for('static', filename='images/logo-light-official.png') }}" alt="ScamShield AI" class="brand-logo-img brand-logo-nav logo-for-light" />
+      </a>
+      <button type="button" class="icon-btn pub-menu-btn" id="pub-menu-btn" aria-label="Toggle menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <nav class="pub-links" id="pub-links" aria-label="Public navigation">
+        <a href="{{ url_for('public.pricing') }}">Pricing</a>
+        <a href="{{ url_for('public.about') }}">About</a>
+        <a href="{{ url_for('public.support') }}">Support</a>
+        <a href="{{ url_for('public.privacy') }}">Privacy</a>
+        <button type="button" class="glass-circle-btn" id="theme-toggle-btn" aria-label="Toggle theme" title="Switch Dark / Light theme">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+        </button>
+        <span class="nav-divider" aria-hidden="true"></span>
+        {% if current_user %}
+          <a href="{{ url_for('app_routes.dashboard') }}" class="btn-agro-cta btn-pill-sm">Dashboard</a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn-glass-pill btn-pill-xs">Log in</a>
+          <a href="{{ url_for('auth.signup') }}" class="btn-agro-cta btn-pill-sm">Sign up free</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="pub-main" style="position:relative;z-index:1;">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="container flash-stack" style="padding-top:16px;">
+          {% for cat, msg in messages %}
+            <div class="alert alert-{{ cat }}" role="alert">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="pub-footer glass-pub-footer">
+    <div class="container pub-footer-inner">
+      <div class="footer-brand">
+        <img src="{{ url_for('static', filename='images/logo-dark-official.png') }}" alt="ScamShield AI" class="brand-logo-img brand-logo-footer logo-for-dark" />
+        <img src="{{ url_for('static', filename='images/logo-light-official.png') }}" alt="ScamShield AI" class="brand-logo-img brand-logo-footer logo-for-light" />
+      </div>
+      <div class="footer-links">
+        <a href="{{ url_for('public.pricing') }}">Pricing</a>
+        <a href="{{ url_for('public.about') }}">About</a>
+        <a href="{{ url_for('public.support') }}">Support</a>
+        <a href="{{ url_for('public.privacy') }}">Privacy</a>
+      </div>
+      <span class="muted">Investigate Before You Trust.</span>
+    </div>
+  </footer>
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <script src="{{ url_for('static', filename='js/platform.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

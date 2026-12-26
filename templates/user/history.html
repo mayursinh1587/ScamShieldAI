@@ -1,0 +1,179 @@
+{% extends "app_base.html" %}
+{% block title %}Investigation History — {{ app_name }}{% endblock %}
+{% block page_title %}Investigations{% endblock %}
+{% block page_subtitle %}Track and review every scam scan in Board or List view{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('app_routes.investigate_page') }}" class="btn-agro-cta">
+    <span aria-hidden="true">+</span>
+    <span>New Investigation</span>
+  </a>
+{% endblock %}
+{% block content %}
+<!-- AgroControl Toolbar: Search Pill + Filter + Board/List Toggle -->
+<div class="agro-toolbar">
+  <div class="agro-toolbar-left">
+    <div class="agro-search-pill">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
+      <input type="search" id="board-quick-search" placeholder="Search investigations…" aria-label="Quick search investigations" value="{{ filter_q }}" />
+    </div>
+    {% if plan.advanced_filters %}
+      <button type="button" class="btn-glass-pill" id="toggle-filter-drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        <span>Filter</span>
+      </button>
+    {% endif %}
+  </div>
+
+  <div class="agro-view-toggle" role="group" aria-label="View layout">
+    <button type="button" class="view-toggle-btn is-active" data-view-target="kanban" aria-pressed="true">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg>
+      <span>Board view</span>
+    </button>
+    <button type="button" class="view-toggle-btn" data-view-target="list" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+      <span>List view</span>
+    </button>
+  </div>
+</div>
+
+{% if plan.advanced_filters %}
+<div class="panel glass-card" id="advanced-filter-panel" hidden>
+  <form method="get" class="filter-bar" style="margin-bottom:0;">
+    <input type="search" name="q" value="{{ filter_q }}" placeholder="Search category, summary, ID…" style="flex:1;min-width:190px;" />
+    <select name="risk">
+      <option value="">All risk levels</option>
+      {% for r in ['CRITICAL','HIGH','MEDIUM','LOW','UNKNOWN'] %}
+        <option value="{{ r }}" {{ 'selected' if filter_risk == r }}>{{ r }}</option>
+      {% endfor %}
+    </select>
+    <select name="category">
+      <option value="">All categories</option>
+      {% for c in categories %}<option value="{{ c }}" {{ 'selected' if filter_cat == c }}>{{ c }}</option>{% endfor %}
+    </select>
+    <input type="date" name="from" value="{{ filter_from }}" title="From date" style="width:auto;" />
+    <input type="date" name="to" value="{{ filter_to }}" title="To date" style="width:auto;" />
+    <select name="sort">
+      <option value="date_desc" {{ 'selected' if filter_sort == 'date_desc' }}>Newest first</option>
+      <option value="date_asc" {{ 'selected' if filter_sort == 'date_asc' }}>Oldest first</option>
+      <option value="risk_desc" {{ 'selected' if filter_sort == 'risk_desc' }}>Highest risk</option>
+      <option value="risk_asc" {{ 'selected' if filter_sort == 'risk_asc' }}>Lowest risk</option>
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+    <a href="{{ url_for('app_routes.history') }}" class="btn btn-ghost btn-sm">Reset</a>
+  </form>
+</div>
+{% else %}
+<div class="callout glass-callout">
+  Advanced filters require <strong>Pro</strong> or <strong>Enterprise</strong>. <a href="{{ url_for('app_routes.billing') }}">Upgrade &rarr;</a>
+</div>
+{% endif %}
+
+{% if items %}
+  {# Group items by risk level for Kanban Board View #}
+  {% set ns = namespace(unknown_count=0) %}
+  {% for it in items %}
+    {% if it.risk_level not in ('CRITICAL', 'HIGH', 'MEDIUM', 'LOW') %}
+      {% set ns.unknown_count = ns.unknown_count + 1 %}
+    {% endif %}
+  {% endfor %}
+
+  <!-- KANBAN BOARD VIEW (AgroControl Columns) -->
+  <div class="kanban-board{% if ns.unknown_count > 0 %} kanban-5-col{% endif %}" id="history-kanban-view" data-view-panel="kanban">
+    {% set columns = [
+      ('CRITICAL', 'Critical', 'col-critical'),
+      ('HIGH', 'High Risk', 'col-high'),
+      ('MEDIUM', 'Medium', 'col-medium'),
+      ('LOW', 'Low / Safe', 'col-low'),
+    ] %}
+    {% if ns.unknown_count > 0 %}
+      {% set columns = columns + [('UNKNOWN', 'Pending / Other', 'col-unknown')] %}
+    {% endif %}
+
+    {% for level_key, level_label, col_cls in columns %}
+      {% set col_items = [] %}
+      {% for it in items %}
+        {% if level_key == 'UNKNOWN' %}
+          {% if it.risk_level not in ('CRITICAL', 'HIGH', 'MEDIUM', 'LOW') %}
+            {% set _ = col_items.append(it) %}
+          {% endif %}
+        {% elif it.risk_level == level_key %}
+          {% set _ = col_items.append(it) %}
+        {% endif %}
+      {% endfor %}
+
+      <section class="kanban-col" data-kanban-col="{{ level_key }}" aria-label="{{ level_label }} investigations">
+        <header class="kanban-col-head">
+          <span class="kanban-col-pill {{ col_cls }}">{{ level_label }}</span>
+          <span class="kanban-col-count" data-col-count>{{ col_items|length }}</span>
+        </header>
+
+        <div class="kanban-col-cards">
+          {% for item in col_items %}
+          <article class="agro-task-card" data-filter-text="{{ (item.category ~ ' ' ~ item.public_id ~ ' ' ~ item.input_type ~ ' ' ~ item.risk_level)|lower }}">
+            <a href="{{ url_for('app_routes.view_report', public_id=item.public_id) }}" class="agro-card-title">{{ item.category }}</a>
+            <div class="agro-card-meta">
+              <span>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                {{ item.created_at.strftime('%b %d, %Y') }}
+              </span>
+              <span aria-hidden="true">&middot;</span>
+              <span>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                {{ item.input_type|capitalize }}
+              </span>
+            </div>
+            <p class="agro-card-sub">ID: {{ item.public_id }}{% if item.risk_score is not none %} &middot; Score {{ item.risk_score }}/100{% endif %}</p>
+            <div class="agro-card-footer">
+              <span class="risk-flag-pill risk-flag-{{ item.risk_level|lower }}">
+                <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M4 21V4h11l1 2h4v10h-6l-1-2H6v7H4z"/></svg>
+                {{ item.risk_level|capitalize }}
+              </span>
+              <div class="agro-card-actions">
+                <a href="{{ url_for('app_routes.view_report', public_id=item.public_id) }}" class="agro-action-chip">View</a>
+                {% if plan.pdf_reports %}
+                  <a href="{{ url_for('app_routes.download_report_pdf', public_id=item.public_id) }}" class="agro-action-chip">PDF</a>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+          {% else %}
+            <div class="kanban-col-empty">No {{ level_label|lower }} items</div>
+          {% endfor %}
+        </div>
+      </section>
+    {% endfor %}
+  </div>
+
+  <!-- LIST / TABLE VIEW -->
+  <div class="panel glass-card" id="history-list-view" data-view-panel="list" hidden>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Date</th><th>ID</th><th>Input</th><th>Category</th><th>Risk</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for item in items %}
+          <tr data-filter-text="{{ (item.category ~ ' ' ~ item.public_id ~ ' ' ~ item.input_type ~ ' ' ~ item.risk_level)|lower }}">
+            <td>{{ item.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+            <td><code>{{ item.public_id }}</code></td>
+            <td>{{ item.input_type|capitalize }}</td>
+            <td>{{ item.category }}</td>
+            <td><span class="risk-flag-pill risk-flag-{{ item.risk_level|lower }}">{{ item.risk_level }}{% if item.risk_score is not none %} ({{ item.risk_score }}){% endif %}</span></td>
+            <td class="actions-cell">
+              <a href="{{ url_for('app_routes.view_report', public_id=item.public_id) }}" class="btn btn-secondary btn-sm">View</a>
+              {% if plan.pdf_reports %}<a href="{{ url_for('app_routes.download_report_pdf', public_id=item.public_id) }}" class="btn btn-ghost btn-sm">PDF</a>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="panel glass-card">
+    <div class="empty-state">
+      <h4>No matching investigations</h4>
+      <p>Start a new investigation or adjust your filters.</p>
+      <a href="{{ url_for('app_routes.investigate_page') }}" class="btn-agro-cta btn-pill-sm">+ New Investigation</a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

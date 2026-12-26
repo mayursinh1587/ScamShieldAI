@@ -1,0 +1,49 @@
+{% extends "app_base.html" %}
+{% block title %}Safety Response Assistant — {{ app_name }}{% endblock %}
+{% block page_title %}Scam Response Assistant{% endblock %}
+{% block page_subtitle %}Situation-specific recovery steps and verified official reporting channels{% endblock %}
+{% block content %}
+<div class="two-col">
+  <div class="panel">
+    <h3>What happened?</h3>
+    <p class="panel-sub">Select every situation that applies. We never ask for passwords, OTPs, PINs, or card details.</p>
+    <form id="safety-form" style="margin-top:14px;">
+      <div class="stack-sm">
+        {% for key, item in situations.items() %}
+        <label class="provider-row" style="cursor:pointer;">
+          <span style="display:flex;align-items:center;gap:10px;">
+            <input type="checkbox" name="situations" value="{{ key }}" />
+            <span>{{ item.title }}</span>
+          </span>
+          <span class="badge {{ 'badge-danger' if item.priority == 'CRITICAL' else ('badge-warning' if item.priority in ('HIGH','MEDIUM') else 'badge-neutral') }}">{{ item.priority }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm" style="margin-top:14px;">Generate Action Plan</button>
+    </form>
+  </div>
+
+  <div class="stack-md">
+    <div class="panel" id="safety-plan-panel">
+      <h3>Recommended Response Plan</h3>
+      <div id="safety-plan-body" class="muted" style="margin-top:8px;">Select your situation and click <strong>Generate Action Plan</strong>.</div>
+    </div>
+    <div class="panel">
+      <h3>Verified Official Reporting Resources (India)</h3>
+      <div class="stack-sm" style="margin-top:10px;">
+        {% for r in resources %}
+        <div class="subcard">
+          <strong>{{ r.title }}</strong>
+          <p>{{ r.detail }}</p>
+          <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer">{{ r.url }}</a>
+        </div>
+        {% endfor %}
+      </div>
+      <p class="muted" style="margin-top:10px;">ScamShield AI never contacts authorities or banks automatically on your behalf.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/safety.js') }}" defer></script>
+{% endblock %}

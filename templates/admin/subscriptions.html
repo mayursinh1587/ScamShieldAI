@@ -1,0 +1,57 @@
+{% extends "app_base.html" %}
+{% block title %}Subscriptions — Admin{% endblock %}
+{% block page_title %}Subscription &amp; Entitlement Management{% endblock %}
+{% block page_subtitle %}Usage period {{ period_ym }} &middot; All updates are written to the audit log{% endblock %}
+{% block content %}
+<div class="panel">
+  <h3>User Plans &amp; Monthly Usage</h3>
+  <div class="table-wrap" style="margin-top:12px;">
+    <table class="data-table">
+      <thead><tr><th>User</th><th>Plan</th><th>Usage ({{ period_ym }})</th><th>Status</th><th>Expires</th><th>Update</th></tr></thead>
+      <tbody>
+        {% for s in subs %}
+        <tr>
+          <td>{{ s.user.email }}</td>
+          <td><span class="badge {{ 'badge-success' if s.plan in ('pro','enterprise') else 'badge-neutral' }}">{{ s.plan|upper }}</span></td>
+          <td><strong>{{ usage_map.get(s.user_id, 0) }}</strong> / {{ s.monthly_limit }}</td>
+          <td><span class="badge {{ 'badge-success' if s.status == 'active' else ('badge-warning' if s.status == 'expired' else 'badge-neutral') }}">{{ s.status|upper }}</span></td>
+          <td>{{ s.expires_at.strftime('%d %b %Y') if s.expires_at else '—' }}</td>
+          <td>
+            <form method="post" style="display:flex;gap:6px;align-items:center;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="hidden" name="subscription_id" value="{{ s.id }}" />
+              <select name="plan" style="width:110px;">
+                {% for pk in ['free','pro','enterprise'] %}<option value="{{ pk }}" {{ 'selected' if s.plan == pk }}>{{ pk|capitalize }}</option>{% endfor %}
+              </select>
+              <input type="number" name="monthly_limit" value="{{ s.monthly_limit }}" min="1" max="100000" style="width:82px;" />
+              <button type="submit" class="btn btn-secondary btn-sm">Save</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>Subscription &amp; Payment Audit Logs</h3>
+  {% if sub_logs %}
+  <div class="table-wrap" style="margin-top:10px;">
+    <table class="data-table">
+      <thead><tr><th>Time</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
+      <tbody>
+        {% for l in sub_logs %}
+        <tr>
+          <td>{{ l.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+          <td><code>{{ l.action }}</code></td>
+          <td>{{ l.target_type }}:{{ l.target_id or '' }}</td>
+          <td style="white-space:normal;">{{ l.details }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="muted" style="margin-top:8px;">No subscription audit events recorded yet.</p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "app_base.html" %}
+{% block title %}QR Code Scanner — {{ app_name }}{% endblock %}
+{% block page_title %}QR Code Investigation{% endblock %}
+{% block page_subtitle %}Safely decode QR images without opening URLs or triggering payments{% endblock %}
+{% block content %}
+{% if not plan.qr_investigation %}
+  <div class="panel">
+    <div class="empty-state">
+      <h4>Pro / Enterprise Feature</h4>
+      <p>QR Code decoding, payment URI inspection, and optional camera scanning are unlocked on Pro and Enterprise plans.</p>
+      <a href="{{ url_for('app_routes.billing') }}" class="btn btn-primary btn-sm">Upgrade to Pro</a>
+    </div>
+  </div>
+{% else %}
+<div class="callout">
+  <strong>Safety guarantee:</strong> A QR code alone does not prove fraud. ScamShield AI never automatically opens decoded URLs, initiates UPI/crypto payments, or executes decoded content.
+</div>
+<div class="two-col">
+  <div class="panel">
+    <h3>Upload QR Code Image</h3>
+    <form id="qr-form" style="margin-top:12px;">
+      <div class="form-group">
+        <label class="file-drop-card" for="qr-file" data-file-drop="qr-file">
+          <input type="file" id="qr-file" accept="image/png,image/jpeg,image/webp" required class="file-drop-input" />
+          <div class="file-drop-prompt" data-drop-prompt>
+            <span class="file-drop-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </span>
+            <strong class="file-drop-title">Drop QR image here or click to browse</strong>
+            <span class="file-drop-hint">PNG, JPEG, or WebP &middot; Up to 8 MB</span>
+            <span class="file-drop-cta">Choose Image</span>
+          </div>
+          <div class="file-drop-preview" data-drop-preview hidden>
+            <img src="" alt="Selected QR preview" data-preview-img />
+            <div class="file-drop-meta">
+              <strong data-preview-name></strong>
+              <span data-preview-size></span>
+              <button type="button" class="file-drop-clear" data-preview-clear>Remove</button>
+            </div>
+          </div>
+        </label>
+      </div>
+      <label class="checkbox-row" style="margin-bottom:12px;">
+        <input type="checkbox" id="qr-full-inv" />
+        <span>Also run full Gemini + You.com investigation (uses 1 investigation quota)</span>
+      </label>
+      <button type="submit" class="btn btn-primary btn-sm" id="qr-submit">Decode &amp; Inspect QR</button>
+    </form>
+    <hr class="divider" />
+    <h4>Optional Camera Scan</h4>
+    <p class="muted">Requires your explicit browser camera permission.</p>
+    <div class="form-actions" style="margin-top:8px;">
+      <button type="button" class="btn btn-secondary btn-sm" id="cam-start">Start Camera</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="cam-capture" hidden>Capture Frame</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="cam-stop" hidden>Stop</button>
+    </div>
+    <video id="qr-video" autoplay playsinline hidden style="width:100%;max-height:240px;margin-top:10px;border-radius:8px;border:1px solid var(--border-strong);"></video>
+    <canvas id="qr-canvas" hidden></canvas>
+  </div>
+
+  <div class="panel" id="qr-result-panel">
+    <h3>Decoded QR Result</h3>
+    <div id="qr-result-body" class="muted" style="margin-top:10px;">Upload a QR image or capture a camera frame to inspect safely.</div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/qr_scanner.js') }}" defer></script>
+{% endblock %}

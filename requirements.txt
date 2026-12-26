@@ -1,0 +1,15 @@
+Flask
+Flask-SQLAlchemy
+Flask-Migrate
+Flask-WTF
+google-genai
+youdotcom
+tavily-python
+razorpay
+reportlab
+opencv-python-headless
+qrcode
+python-dotenv
+Pillow
+gunicorn
+pytest

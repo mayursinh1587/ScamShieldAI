@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy — {{ app_name }}{% endblock %}
+{% block meta_description %}Read the ScamShield AI Privacy Policy covering account security, automatic redaction of sensitive patterns, third-party AI &amp; web search processing, cookies, payment safety, and data deletion rights.{% endblock %}
+{% block content %}
+<section class="container section-block narrow">
+  <h1>Privacy Policy</h1>
+  <p class="muted" style="margin-top:8px;">Last updated: December 2026 &middot; Clear, transparent data handling for every ScamShield AI account.</p>
+
+  <div class="stack-md" style="margin-top:22px;">
+    <article class="panel">
+      <h2>1. Information We Collect</h2>
+      <p class="muted" style="margin-top:8px;">When you create an account, we store your full name, email address, securely hashed password (scrypt), subscription tier, and investigation metadata. Never submit real passwords, OTPs, PINs, CVVs, or bank account credentials into scan inputs.</p>
+    </article>
+
+    <article class="panel">
+      <h2>2. Automatic Redaction &amp; Data Minimization</h2>
+      <p class="muted" style="margin-top:8px;">ScamShield AI automatically detects and redacts obvious OTP, card, and sensitive numeric patterns before saving short history previews or generating shared links.</p>
+    </article>
+
+    <article class="panel">
+      <h2>3. Third-Party AI &amp; Web Search Processors</h2>
+      <p class="muted" style="margin-top:8px;">To deliver live verification, submitted text or uploaded screenshots (on supported plans) are processed by Google Gemini AI, and derived non-personal search queries are sent to You.com and Tavily to retrieve public citations. We do not sell your personal data.</p>
+    </article>
+
+    <article class="panel">
+      <h2>4. Account Isolation &amp; Share Links</h2>
+      <p class="muted" style="margin-top:8px;">Every investigation report is strictly isolated to your account through server-side access checks. Public share links are opt-in, redacted by default, time-limited, and revocable anytime.</p>
+    </article>
+
+    <article class="panel">
+      <h2>5. Payment Security</h2>
+      <p class="muted" style="margin-top:8px;">Payments are handled directly by Razorpay with server-side HMAC signature verification. ScamShield AI never receives, processes, or stores raw card numbers, CVVs, or UPI PINs.</p>
+    </article>
+
+    <article class="panel">
+      <h2>6. Cookies &amp; Local Preferences</h2>
+      <p class="muted" style="margin-top:8px;">We use HTTP-only, SameSite session cookies solely for authentication and CSRF security. Your UI preferences (Dark/Light theme, sidebar state, Board/List view) are stored locally in your browser.</p>
+    </article>
+
+    <article class="panel">
+      <h2>7. Your Rights &amp; Data Deletion</h2>
+      <p class="muted" style="margin-top:8px;">You may export reports as PDF (Pro/Enterprise), delete any individual report, or permanently delete your entire account and associated data from <strong>Settings</strong>. For privacy inquiries, reach us via the <a href="{{ url_for('public.support') }}">Support page</a>.</p>
+    </article>
+  </div>
+</section>
+{% endblock %}

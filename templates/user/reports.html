@@ -1,0 +1,30 @@
+{% extends "app_base.html" %}
+{% block title %}Saved Reports — {{ app_name }}{% endblock %}
+{% block page_title %}Reports{% endblock %}
+{% block page_subtitle %}View and export PDF investigation reports{% endblock %}
+{% block content %}
+<div class="panel">
+  {% if items %}
+    <div class="stack-sm">
+      {% for item in items %}
+      <div class="subcard" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div>
+          <strong>{{ item.category }}</strong> &middot; <code>{{ item.public_id }}</code>
+          <div class="muted">{{ item.created_at.strftime('%d %b %Y, %H:%M UTC') }} &middot; Risk: {{ item.risk_level }}{% if item.risk_score is not none %} ({{ item.risk_score }}/100){% endif %}</div>
+        </div>
+        <div class="actions-cell">
+          <a href="{{ url_for('app_routes.view_report', public_id=item.public_id) }}" class="btn btn-secondary btn-sm">Open Report</a>
+          {% if plan.pdf_reports %}
+            <a href="{{ url_for('app_routes.download_report_pdf', public_id=item.public_id) }}" class="btn btn-primary btn-sm">Download PDF</a>
+          {% else %}
+            <a href="{{ url_for('app_routes.billing') }}" class="btn btn-ghost btn-sm">Pro for PDF</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state"><h4>No saved reports yet</h4><p>Run an investigation to generate your first report.</p><a href="{{ url_for('app_routes.investigate_page') }}" class="btn btn-primary btn-sm">Start Investigation</a></div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Pricing &amp; Plans — {{ app_name }}{% endblock %}
+{% block meta_description %}Compare ScamShield AI Free, Pro, and Enterprise plans for AI scam checks, deep web research, screenshot &amp; QR code analysis, PDF reports, and team workspaces.{% endblock %}
+{% block content %}
+<section class="container section-block">
+  <div class="center-head">
+    <h1>Simple, Transparent Plans</h1>
+    <p class="section-sub">Start free and upgrade anytime for deep research, screenshot &amp; QR analysis, AI Copilot, and downloadable PDF reports.</p>
+  </div>
+  <div class="pricing-grid">
+    {% for key in ['free', 'pro', 'enterprise'] %}
+      {% set p = plans[key] %}
+      <article class="panel pricing-card {{ 'pricing-featured' if key == 'pro' }}">
+        <div class="pricing-head">
+          <span class="badge {{ 'badge-success' if key == 'pro' else 'badge-neutral' }}">{{ p.name }}</span>
+          <div class="price-display">
+            {% if p.price_inr is not none %}
+              ₹{{ p.price_inr }}<span>/month</span>
+            {% else %}
+              Custom
+            {% endif %}
+          </div>
+        </div>
+        <ul class="clean-list pricing-features">
+          {% for feat in p.features %}<li>{{ feat }}</li>{% endfor %}
+        </ul>
+        <div class="pricing-cta">
+          {% if current_user %}
+            <a href="{{ url_for('app_routes.billing') }}" class="{{ 'btn-agro-cta' if key == 'pro' else 'btn-glass-pill' }} btn-block" style="justify-content:center;">Manage Plan</a>
+          {% else %}
+            <a href="{{ url_for('auth.signup') }}" class="{{ 'btn-agro-cta' if key == 'pro' else 'btn-glass-pill' }} btn-block" style="justify-content:center;">
+              {% if key == 'free' %}Get Started Free{% elif key == 'pro' %}Upgrade to Pro{% else %}Contact Sales{% endif %}
+            </a>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

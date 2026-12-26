@@ -1,0 +1,43 @@
+{% extends "app_base.html" %}
+{% block title %}User Management — Admin{% endblock %}
+{% block page_title %}User Management{% endblock %}
+{% block page_subtitle %}Search accounts and manage suspension status (audited){% endblock %}
+{% block content %}
+<div class="panel">
+  <form method="get" class="filter-bar">
+    <input type="search" name="q" value="{{ filter_q }}" placeholder="Search email or name…" style="flex:1;" />
+    <button type="submit" class="btn btn-secondary btn-sm">Search</button>
+  </form>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Plan</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ u.full_name }}</td>
+          <td>{{ u.email }}</td>
+          <td><span class="badge {{ 'badge-success' if u.role == 'admin' else 'badge-neutral' }}">{{ u.role|upper }}</span></td>
+          <td>{{ u.subscription.plan|upper if u.subscription else 'FREE' }}</td>
+          <td><span class="badge {{ 'badge-danger' if u.is_suspended else 'badge-success' }}">{{ 'SUSPENDED' if u.is_suspended else 'ACTIVE' }}</span></td>
+          <td>
+            {% if u.id != current_user.id %}
+            <form method="post" style="display:flex;gap:6px;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="hidden" name="user_id" value="{{ u.id }}" />
+              {% if u.is_suspended %}
+                <input type="hidden" name="action" value="reactivate" />
+                <button type="submit" class="btn btn-secondary btn-sm">Reactivate</button>
+              {% else %}
+                <input type="hidden" name="action" value="suspend" />
+                <button type="submit" class="btn btn-danger-ghost btn-sm">Suspend</button>
+              {% endif %}
+            </form>
+            {% else %}<span class="muted">You</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

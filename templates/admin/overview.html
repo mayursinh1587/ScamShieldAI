@@ -1,0 +1,47 @@
+{% extends "app_base.html" %}
+{% block title %}Admin Overview — {{ app_name }}{% endblock %}
+{% block page_title %}Admin Console Overview{% endblock %}
+{% block page_subtitle %}Live database analytics (no API secrets or private user messages exposed){% endblock %}
+{% block content %}
+<div class="metrics-grid">
+  <div class="panel metric-panel"><span class="metric-label">Total Users</span><span class="metric-value">{{ total_users }}</span><span class="metric-note">{{ active_users }} active</span></div>
+  <div class="panel metric-panel"><span class="metric-label">Active / Expired Subs</span><span class="metric-value">{{ active_subs }} <span class="muted" style="font-size:1rem;">/ {{ expired_subs }}</span></span><span class="metric-note"><a href="{{ url_for('admin.subscriptions') }}">Manage plans</a></span></div>
+  <div class="panel metric-panel"><span class="metric-label">Verified / Failed Payments</span><span class="metric-value">{{ verified_tx }} <span class="muted" style="font-size:1rem;">/ {{ failed_tx }}</span></span><span class="metric-note">Razorpay</span></div>
+  <div class="panel metric-panel"><span class="metric-label">Revenue Total</span><span class="metric-value" style="color:var(--accent);">₹{{ test_revenue_inr }}</span><span class="metric-note">Verified payments</span></div>
+</div>
+
+<div class="two-col">
+  <div class="panel">
+    <h3>Plan Distribution (Free / Pro / Enterprise)</h3>
+    <div class="stack-sm" style="margin-top:12px;">
+      {% for k, v in plan_dist.items() %}
+      <div class="provider-row"><span>{{ k|capitalize }}</span><strong>{{ v }}</strong></div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Risk Distribution ({{ total_inv }} total)</h3>
+    <div class="distribution-bars" style="margin-top:12px;">
+      {% for k in ['CRITICAL','HIGH','MEDIUM','LOW','UNKNOWN'] %}
+        {% set v = risk_dist[k] %}
+        {% set pct = ((v * 100) / total_inv)|round(0)|int if total_inv > 0 else 0 %}
+        <div class="dist-row">
+          <span class="muted">{{ k }}</span>
+          <div class="dist-track"><div class="dist-fill level-{{ k|lower }}" style="width:{{ pct }}%"></div></div>
+          <span class="dist-count">{{ v }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>Provider &amp; Payment Readiness</h3>
+  <div class="three-col" style="margin-top:12px;">
+    {% for name, info in providers.items() %}
+      <div class="provider-row"><span>{{ name|capitalize }}</span><span class="badge {{ 'badge-success' if info.configured else 'badge-warning' }}">{{ 'Configured' if info.configured else 'Missing' }}</span></div>
+    {% endfor %}
+    <div class="provider-row"><span>Razorpay ({{ payment_status.mode|upper }})</span><span class="badge {{ 'badge-success' if payment_status.configured else 'badge-warning' }}">{{ 'Test Ready' if payment_status.configured else 'Not Ready' }}</span></div>
+  </div>
+</div>
+{% endblock %}

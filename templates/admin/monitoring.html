@@ -1,0 +1,29 @@
+{% extends "app_base.html" %}
+{% block title %}API Monitoring — Admin{% endblock %}
+{% block page_title %}API &amp; Provider Monitoring{% endblock %}
+{% block page_subtitle %}Live key readiness flags (no secrets shown) and partial/failed investigation events{% endblock %}
+{% block content %}
+<div class="panel">
+  <h3>External Providers</h3>
+  <div class="three-col" style="margin-top:12px;">
+    {% for name, info in providers.items() %}
+      <div class="provider-row"><span>{{ name|capitalize }}</span><span class="badge {{ 'badge-success' if info.configured else 'badge-warning' }}">{{ 'Configured' if info.configured else 'Missing Key' }}</span></div>
+    {% endfor %}
+    <div class="provider-row"><span>Razorpay Test</span><span class="badge {{ 'badge-success' if payment_status.configured else 'badge-warning' }}">{{ 'Ready' if payment_status.configured else 'Not Ready' }}</span></div>
+  </div>
+</div>
+<div class="panel">
+  <h3>Recent Partial / Error Events</h3>
+  {% if error_events %}
+    <div class="stack-sm" style="margin-top:10px;">
+      {% for e in error_events %}
+      <div class="subcard">
+        <div class="subcard-head"><code>{{ e.id }}</code><span class="badge badge-warning">{{ e.status|upper }}</span></div>
+        <div class="muted">{{ e.timestamp.strftime('%d %b %Y, %H:%M UTC') }}</div>
+        {% for msg in e.errors %}<p style="margin:4px 0 0;">{{ msg }}</p>{% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}<p class="muted">No provider error events recorded.</p>{% endif %}
+</div>
+{% endblock %}

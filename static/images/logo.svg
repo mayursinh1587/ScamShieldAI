@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none" role="img" aria-label="ScamShield AI Logo">
+  <title>ScamShield AI</title>
+  <!-- Outer geometric shield (silver) -->
+  <path
+    d="M24 3.5L7.5 10.2V22.8C7.5 33.4 14.5 41.4 24 44.5C33.5 41.4 40.5 33.4 40.5 22.8V10.2L24 3.5Z"
+    fill="#18181B"
+    stroke="#D4D4D8"
+    stroke-width="2.5"
+    stroke-linejoin="round"
+  />
+  <!-- Inner shield bevel (subtle emerald) -->
+  <path
+    d="M24 8.2L11.8 13.1V22.6C11.8 30.8 17.1 37.1 24 39.7C30.9 37.1 36.2 30.8 36.2 22.6V13.1L24 8.2Z"
+    fill="#111113"
+    stroke="#10B981"
+    stroke-width="1.5"
+    stroke-linejoin="round"
+    stroke-opacity="0.7"
+  />
+  <!-- Investigation lens + verification check -->
+  <circle
+    cx="22.5"
+    cy="22"
+    r="7"
+    stroke="#10B981"
+    stroke-width="2.5"
+  />
+  <path
+    d="M27.6 27.1L31.2 30.7"
+    stroke="#D4D4D8"
+    stroke-width="2.6"
+    stroke-linecap="round"
+  />
+  <path
+    d="M19.4 22.1L21.6 24.3L25.8 19.9"
+    stroke="#10B981"
+    stroke-width="2.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

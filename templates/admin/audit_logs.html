@@ -1,0 +1,26 @@
+{% extends "app_base.html" %}
+{% block title %}Audit Logs — Admin{% endblock %}
+{% block page_title %}Administrator Audit Logs{% endblock %}
+{% block page_subtitle %}Immutable trail of administrative mutations{% endblock %}
+{% block content %}
+<div class="panel">
+  {% if logs %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Timestamp</th><th>Admin</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
+      <tbody>
+        {% for l in logs %}
+        <tr>
+          <td>{{ l.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+          <td>{{ l.admin.email if l.admin else 'CLI / System' }}</td>
+          <td><code>{{ l.action }}</code></td>
+          <td>{{ l.target_type }}:{{ l.target_id or '' }}</td>
+          <td>{{ l.details }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="muted">No audit events recorded yet.</p>{% endif %}
+</div>
+{% endblock %}

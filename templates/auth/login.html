@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% set is_admin_mode = (login_mode|default('user') == 'admin') %}
+{% block title %}{% if is_admin_mode %}Admin Login{% else %}Log in{% endif %} — {{ app_name }}{% endblock %}
+{% block body_class %}auth-page-body{% if is_admin_mode %} is-admin-auth{% endif %}{% endblock %}
+{% block content %}
+<section class="auth-split-wrap">
+  <div class="auth-split-card{% if is_admin_mode %} is-admin-auth-card{% endif %}">
+    <!-- Left Visual Hero Panel (Reference 1: Glass Orb + Display Type) -->
+    <div class="auth-visual-panel{% if is_admin_mode %} is-admin-visual{% endif %}" aria-hidden="true">
+      <div class="auth-orb-stage">
+        <div class="motion-ring motion-ring-1"></div>
+        <div class="motion-ring motion-ring-2"></div>
+        <div class="motion-scanline"></div>
+        <div class="motion-wordmark{% if is_admin_mode %} is-admin-wordmark{% endif %}">
+          <span class="mw-word" aria-label="ScamShield AI">
+            {% for ch in 'ScamShield' %}
+              <span class="mw-char" style="--i:{{ loop.index0 }};">{{ ch }}</span>
+            {% endfor %}
+          </span>
+          <span class="mw-ai">AI{% if is_admin_mode %} &middot; ADMIN{% endif %}</span>
+        </div>
+        <div class="auth-glass-orb">
+          <div class="auth-orb-inner"></div>
+          <div class="auth-orb-highlight"></div>
+          <div class="auth-orb-rim"></div>
+        </div>
+        <div class="auth-orb-reflection"></div>
+      </div>
+
+      <div class="auth-visual-copy">
+        {% if is_admin_mode %}
+          <h2>Protected Admin Console</h2>
+          <p>Platform oversight, provider health, and audit logs for authorized administrators.</p>
+        {% else %}
+          <h2>Intelligent Fraud Detection</h2>
+          <p>Verify messages, phishing links, QR codes &amp; screenshots with live evidence.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Right Form Panel -->
+    <div class="auth-form-panel">
+      <div class="auth-form-surface">
+        <div class="auth-brand-row">
+          <div class="auth-app-icon" title="{{ app_name }}">
+            <img src="{{ url_for('static', filename='images/logo-mark.png') }}" alt="{{ app_name }}" />
+          </div>
+          <div class="auth-switcher-pill" role="tablist" aria-label="Sign in portal">
+            <a
+              href="{{ url_for('auth.login', next=next_url) if next_url else url_for('auth.login') }}"
+              class="auth-switch-tab{% if not is_admin_mode %} is-active{% endif %}"
+              role="tab"
+              aria-selected="{{ 'false' if is_admin_mode else 'true' }}"
+            >
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+              <span>User Login</span>
+            </a>
+            <a
+              href="{{ url_for('auth.admin_login', next=next_url) if next_url else url_for('auth.admin_login') }}"
+              class="auth-switch-tab auth-switch-admin{% if is_admin_mode %} is-active{% endif %}"
+              role="tab"
+              aria-selected="{{ 'true' if is_admin_mode else 'false' }}"
+            >
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="M9 12l2 2 4-4"/>
+              </svg>
+              <span>Admin Login</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="auth-heading-block">
+          {% if is_admin_mode %}
+            <span class="auth-role-badge auth-badge-admin">
+              <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              Restricted Access &middot; Admin Portal
+            </span>
+            <h1>Admin Console Sign In</h1>
+            <p class="auth-sub">Authorized administrators only. All sign-ins are audited.</p>
+          {% else %}
+            <span class="auth-role-badge auth-badge-user">Member Workspace</span>
+            <h1>Welcome Back</h1>
+            <p class="auth-sub">Sign in to access your ScamShield investigation workspace.</p>
+          {% endif %}
+        </div>
+
+        <form method="post" class="auth-form-fields" action="{{ url_for('auth.admin_login', next=next_url) if is_admin_mode else url_for('auth.login', next=next_url) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <input type="hidden" name="login_type" value="{{ 'admin' if is_admin_mode else 'user' }}" />
+
+          <div class="auth-field">
+            <label class="auth-field-label" for="login-email">{% if is_admin_mode %}Administrator Email{% else %}Email{% endif %}</label>
+            <div class="auth-input-icon-wrap">
+              <span class="auth-leading-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="16" rx="2"/>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+              </span>
+              <input
+                type="email"
+                id="login-email"
+                name="email"
+                required
+                autocomplete="email"
+                placeholder="{% if is_admin_mode %}admin@company.com{% else %}you@example.com{% endif %}"
+                value="{{ prefill_email|default('') }}"
+              />
+            </div>
+          </div>
+
+          <div class="auth-field">
+            <label class="auth-field-label" for="login-password">Password</label>
+            <div class="auth-input-icon-wrap pw-wrap">
+              <span class="auth-leading-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+              </span>
+              <input type="password" id="login-password" name="password" required autocomplete="current-password" placeholder="Enter your password" />
+              <button type="button" class="pw-toggle" data-toggle-pw="login-password" aria-label="Show password">Show</button>
+            </div>
+          </div>
+
+          <div class="auth-meta-row">
+            <label class="auth-remember">
+              <input type="checkbox" name="remember" checked />
+              <span>Keep me signed in</span>
+            </label>
+            <a href="{{ url_for('auth.password_reset') }}" class="auth-forgot-link">Forgot Password?</a>
+          </div>
+
+          <button type="submit" class="btn-auth-pill {% if is_admin_mode %}btn-auth-admin{% else %}btn-auth-user{% endif %}">
+            {% if is_admin_mode %}Sign in to Admin Console{% else %}Sign In{% endif %}
+          </button>
+        </form>
+
+        <div class="auth-divider-row"><span>{% if is_admin_mode %}Security Notice{% else %}New to ScamShield AI?{% endif %}</span></div>
+
+        {% if is_admin_mode %}
+          <a href="{{ url_for('auth.login') }}" class="btn-auth-secondary">
+            &larr; Switch to User Login
+          </a>
+        {% else %}
+          <a href="{{ url_for('auth.signup') }}" class="btn-auth-secondary">
+            Create a free account &rarr;
+          </a>
+        {% endif %}
+      </div>
+
+      <!-- Bottom Trust Strip Card -->
+      <div class="auth-trust-strip">
+        <div class="auth-trust-avatars" aria-hidden="true">
+          <span class="trust-bubble tb-1">G</span>
+          <span class="trust-bubble tb-2">Y</span>
+          <span class="trust-bubble tb-3">T</span>
+        </div>
+        <div class="auth-trust-copy">
+          <strong>{% if is_admin_mode %}Audited Admin Access{% else %}Gemini &middot; You.com &middot; Tavily{% endif %}</strong>
+          <span>{% if is_admin_mode %}CLI-provisioned accounts only{% else %}Real-time web evidence{% endif %}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

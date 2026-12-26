@@ -1,0 +1,92 @@
+{% extends "app_base.html" %}
+{% block title %}Team Workspace — {{ app_name }}{% endblock %}
+{% block page_title %}Enterprise Team Workspace{% endblock %}
+{% block page_subtitle %}Organization collaboration, roles, shared reports, and API keys{% endblock %}
+{% block content %}
+{% if not plan.team_workspace %}
+  <div class="panel">
+    <div class="empty-state">
+      <h4>Enterprise Plan Required</h4>
+      <p>Organization workspaces, teammate invitations, shared reports, and Developer API keys are available on the Enterprise plan.</p>
+      <a href="{{ url_for('app_routes.billing') }}" class="btn btn-primary btn-sm">Request Enterprise Access</a>
+    </div>
+  </div>
+{% elif not org %}
+  <div class="panel narrow">
+    <h3>Create Your Organization</h3>
+    <form method="post" style="margin-top:12px;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <input type="hidden" name="action" value="create_org" />
+      <div class="form-group"><label class="form-label" for="org-name">Organization name</label><input type="text" id="org-name" name="org_name" required minlength="2" /></div>
+      <button type="submit" class="btn btn-primary">Create Organization</button>
+    </form>
+  </div>
+{% else %}
+  <div class="two-col">
+    <div class="panel">
+      <h3>{{ org.name }} — Team Members</h3>
+      <div class="table-wrap" style="margin-top:10px;">
+        <table class="data-table">
+          <thead><tr><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {% for m in members %}
+            <tr>
+              <td>{{ m.invited_email }}</td>
+              <td><span class="badge badge-neutral">{{ m.role|upper }}</span></td>
+              <td><span class="badge {{ 'badge-success' if m.status == 'active' else 'badge-warning' }}">{{ m.status|upper }}</span></td>
+              <td>
+                {% if m.role != 'owner' and org.owner_id == current_user.id %}
+                <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}" /><input type="hidden" name="action" value="remove_member" /><input type="hidden" name="member_id" value="{{ m.id }}" /><button type="submit" class="btn btn-danger-ghost btn-sm">Remove</button></form>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if org.owner_id == current_user.id %}
+      <form method="post" style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="action" value="invite_member" />
+        <input type="email" name="email" required placeholder="teammate@company.com" style="flex:1;min-width:180px;" />
+        <select name="role" style="width:120px;"><option value="analyst">Analyst</option><option value="viewer">Viewer</option><option value="admin">Admin</option></select>
+        <button type="submit" class="btn btn-primary btn-sm">Invite</button>
+      </form>
+      {% endif %}
+    </div>
+
+    <div class="stack-md">
+      <div class="panel">
+        <h3>Developer API Key</h3>
+        <p class="panel-sub">Active key prefix: <code>{{ api_key_prefix or 'None generated' }}</code></p>
+        {% if org.owner_id == current_user.id %}
+        <form method="post" style="margin-top:10px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <input type="hidden" name="action" value="generate_api_key" />
+          <button type="submit" class="btn btn-secondary btn-sm">Generate / Rotate API Key</button>
+        </form>
+        {% endif %}
+      </div>
+      <div class="panel">
+        <h3>Brand Monitoring &amp; Campaign Analysis</h3>
+        <p class="muted">Status: <span class="badge badge-warning">Planned / Not Active</span></p>
+        <p class="muted" style="margin-top:6px;">Automated continuous brand monitoring and cross-campaign clustering are planned for a future release.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Shared Organization Reports</h3>
+    {% if shared_reports %}
+      <div class="stack-sm" style="margin-top:10px;">
+        {% for r in shared_reports %}
+        <a href="{{ url_for('app_routes.view_report', public_id=r.public_id) }}" class="list-row-link">
+          <div><strong>{{ r.category }}</strong> &middot; <code>{{ r.public_id }}</code></div>
+          <span class="badge badge-neutral">{{ r.risk_level }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    {% else %}<p class="muted">No reports shared with this organization yet.</p>{% endif %}
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "app_base.html" %}
+{% block title %}Receipt {{ payment.receipt_number }} — {{ app_name }}{% endblock %}
+{% block page_title %}Payment Receipt{% endblock %}
+{% block page_subtitle %}Official ScamShield AI transaction receipt{% endblock %}
+{% block content %}
+<div class="panel narrow">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+    <img src="{{ url_for('static', filename='images/logo-dark-official.png') }}" alt="ScamShield AI" class="brand-logo-img brand-logo-report logo-for-dark" />
+    <img src="{{ url_for('static', filename='images/logo-light-official.png') }}" alt="ScamShield AI" class="brand-logo-img brand-logo-report logo-for-light" />
+    <span class="badge badge-success">RAZORPAY RECEIPT</span>
+  </div>
+  <h2>{{ payment.receipt_number }}</h2>
+  <div class="table-wrap" style="margin-top:12px;">
+    <table class="data-table">
+      <tbody>
+        <tr><th>Order ID</th><td><code>{{ payment.razorpay_order_id }}</code></td></tr>
+        <tr><th>Payment ID</th><td><code>{{ payment.razorpay_payment_id or '—' }}</code></td></tr>
+        <tr><th>Plan</th><td>{{ payment.plan|upper }}</td></tr>
+        <tr><th>Amount</th><td>₹{{ (payment.amount_paise / 100)|round(2) }} {{ payment.currency }}</td></tr>
+        <tr><th>Status</th><td>{{ payment.status|upper }}</td></tr>
+        <tr><th>Date</th><td>{{ payment.created_at.strftime('%d %b %Y, %H:%M UTC') }}</td></tr>
+        {% if payment.failure_reason %}<tr><th>Failure Reason</th><td>{{ payment.failure_reason }}</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </div>
+  <div class="form-actions" style="margin-top:16px;">
+    <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">Print Receipt</button>
+    <a href="{{ url_for('app_routes.billing') }}" class="btn btn-secondary btn-sm">Back to Billing</a>
+  </div>
+</div>
+{% endblock %}

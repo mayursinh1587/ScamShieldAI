@@ -1,0 +1,129 @@
+{% extends "app_base.html" %}
+{% block title %}Dashboard — {{ app_name }}{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Welcome back, {{ current_user.full_name }}{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('app_routes.investigate_page', mode='url') }}" class="btn-glass-pill hide-sm">Check URL</a>
+  <a href="{{ url_for('app_routes.qr_scanner_page') }}" class="btn-glass-pill hide-sm">QR Scanner</a>
+  <a href="{{ url_for('app_routes.investigate_page', mode='message') }}" class="btn-agro-cta">
+    <span aria-hidden="true">+</span>
+    <span>New Investigation</span>
+  </a>
+{% endblock %}
+{% block content %}
+<!-- KPI Stats -->
+<section class="metrics-grid" aria-label="Account statistics">
+  <div class="panel metric-panel glass-card">
+    <div class="metric-head">
+      <span class="metric-label">Total Scans</span>
+      <span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg></span>
+    </div>
+    <span class="metric-value">{{ total_inv }}</span>
+  </div>
+
+  <div class="panel metric-panel glass-card">
+    <div class="metric-head">
+      <span class="metric-label">Remaining</span>
+      <span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+    </div>
+    <span class="metric-value">{{ remaining }}</span>
+    {% set u_pct = ((used * 100) / plan.monthly_limit)|round(0)|int if plan.monthly_limit > 0 else 0 %}
+    <div class="usage-bar"><div class="usage-bar-fill {{ 'is-high' if u_pct >= 85 }}" style="width:{{ [u_pct, 100]|min }}%"></div></div>
+    <span class="metric-note">{{ used }} / {{ plan.monthly_limit }} used</span>
+  </div>
+
+  <div class="panel metric-panel glass-card">
+    <div class="metric-head">
+      <span class="metric-label">High / Critical</span>
+      <span class="metric-icon metric-icon-danger" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+    </div>
+    <span class="metric-value {{ 'text-danger' if high_risk > 0 }}">{{ high_risk }}</span>
+  </div>
+
+  <div class="panel metric-panel glass-card">
+    <div class="metric-head">
+      <span class="metric-label">Plan</span>
+      <span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
+    </div>
+    <span class="metric-value" style="color:var(--accent);">{{ plan.name }}</span>
+    <span class="metric-note"><a href="{{ url_for('app_routes.billing') }}">Manage &rarr;</a></span>
+  </div>
+</section>
+
+<!-- Main Two-Column Insights -->
+<div class="two-col">
+  <section class="panel glass-card">
+    <div class="panel-header">
+      <h2>Recent Investigations</h2>
+      <a href="{{ url_for('app_routes.history') }}" class="btn-glass-pill btn-pill-xs">Board View &rarr;</a>
+    </div>
+    {% if recent %}
+      <div class="stack-sm">
+        {% for item in recent %}
+        <a href="{{ url_for('app_routes.view_report', public_id=item.public_id) }}" class="agro-mini-card">
+          <div class="agro-mini-body">
+            <strong>{{ item.category }}</strong>
+            <div class="agro-mini-meta">
+              <span>{{ item.input_type|capitalize }}</span>
+              <span aria-hidden="true">&middot;</span>
+              <span>{{ item.created_at.strftime('%d %b %Y') }}</span>
+            </div>
+          </div>
+          <span class="risk-flag-pill risk-flag-{{ item.risk_level|lower }}">
+            {{ item.risk_level }}{% if item.risk_score is not none %} &middot; {{ item.risk_score }}{% endif %}
+          </span>
+        </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state empty-state-compact">
+        <p>No investigations yet.</p>
+        <a href="{{ url_for('app_routes.investigate_page') }}" class="btn-agro-cta btn-pill-sm">+ Start Scan</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="panel glass-card">
+    <div class="panel-header">
+      <h2>Risk Distribution</h2>
+    </div>
+    {% if total_inv > 0 %}
+      <div class="distribution-bars" role="list" aria-label="Risk level distribution">
+        {% for lvl in ['CRITICAL','HIGH','MEDIUM','LOW','UNKNOWN'] %}
+          {% set cnt = dist[lvl] %}
+          {% set pct = ((cnt * 100) / total_inv) | round(0) | int %}
+          <div class="dist-row" role="listitem">
+            <span class="dist-label">{{ lvl }}</span>
+            <div class="dist-track" aria-hidden="true">
+              <div class="dist-fill level-{{ lvl|lower }}" style="width:{{ pct }}%;"></div>
+            </div>
+            <span class="dist-count">{{ cnt }} ({{ pct }}%)</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state empty-state-compact">
+        <p>No risk data yet.</p>
+      </div>
+    {% endif %}
+    <hr class="divider" />
+    <div class="quick-actions" style="margin-top:0;">
+      <a href="{{ url_for('app_routes.investigate_page', mode='screenshot') }}" class="btn-glass-pill btn-pill-xs">Screenshot</a>
+      <a href="{{ url_for('app_routes.copilot_hub') }}" class="btn-glass-pill btn-pill-xs">AI Copilot</a>
+      <a href="{{ url_for('app_routes.safety_center') }}" class="btn-glass-pill btn-pill-xs">Safety Center</a>
+    </div>
+  </section>
+</div>
+
+<!-- Live Provider Status -->
+<section class="panel glass-card">
+  <div class="three-col">
+    {% for name, info in providers.items() %}
+      <div class="provider-row glass-subrow">
+        <span><strong>{% if name == 'gemini' %}Gemini AI{% elif name == 'youcom' %}You.com{% elif name == 'tavily' %}Tavily{% else %}{{ name|capitalize }}{% endif %}</strong></span>
+        <span class="badge {{ 'badge-success' if info.configured else 'badge-warning' }}">{{ 'Online' if info.configured else 'Offline' }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

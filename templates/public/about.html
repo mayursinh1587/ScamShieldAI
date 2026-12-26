@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}About ScamShield AI — Evidence-First Digital Fraud Protection{% endblock %}
+{% block meta_description %}Learn how ScamShield AI protects people and teams from phishing links, UPI scams, fake job offers, and impersonation fraud using AI reasoning and verified live web citations.{% endblock %}
+{% block structured_data %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "ScamShield AI",
+  "url": "{{ request.url_root }}",
+  "logo": "{{ url_for('static', filename='images/logo-dark-official.png', _external=True) }}",
+  "description": "AI-powered digital fraud investigation and phishing verification platform."
+}
+</script>
+{% endblock %}
+{% block content %}
+<section class="container section-block narrow">
+  <h1>About ScamShield AI</h1>
+  <p class="hero-lead" style="margin-top:12px;">
+    ScamShield AI is built to help individuals, families, and security teams pause before clicking unknown links or approving risky payments. Every investigation combines structured AI analysis, safe URL inspection, and real-time web verification into a clear, actionable verdict.
+  </p>
+</section>
+
+<section class="container section-block" style="padding-top:0;">
+  <h2 class="section-title">How ScamShield AI Works</h2>
+  <div class="features-grid">
+    <article class="panel"><h3>1. Safe Intake</h3><p>Paste suspicious SMS, emails, WhatsApp messages, URLs, UPI demands, or upload screenshots and QR codes without opening risky links.</p></article>
+    <article class="panel"><h3>2. Claim Extraction</h3><p>Gemini AI identifies brand impersonation cues, urgency tactics, domains, payment identifiers, and verifiable claims.</p></article>
+    <article class="panel"><h3>3. Live Web Verification</h3><p>You.com and Tavily cross-check claims against live public records, official domains, and reported scam advisories.</p></article>
+    <article class="panel"><h3>4. Clear Risk Report</h3><p>Receive an explainable 0–100 risk breakdown, supporting/conflicting sources, recommended safety steps, and exportable PDF reports.</p></article>
+  </div>
+</section>
+
+<section class="container section-block" style="padding-top:0;">
+  <div class="two-col">
+    <div class="panel">
+      <h3>Our Mission</h3>
+      <p class="muted" style="margin-top:8px;">Online scams move faster than static blocklists. We make evidence-grounded fraud verification fast, private, and understandable for everyone — whether you're checking a single suspicious SMS or triaging alerts for an organization.</p>
+    </div>
+    <div class="panel">
+      <h3>Built for Safety &amp; Trust</h3>
+      <ul class="clean-list" style="margin-top:8px;">
+        <li><strong>Zero-fetch URL checks:</strong> Suspicious links are analyzed statically without visiting them.</li>
+        <li><strong>Evidence-backed verdicts:</strong> Every external citation comes from live web retrieval.</li>
+        <li><strong>Strict account isolation:</strong> Reports stay private to your workspace with full deletion control.</li>
+        <li><strong>Secure payments:</strong> Billing is processed through Razorpay with server-side HMAC verification.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+{% endblock %}

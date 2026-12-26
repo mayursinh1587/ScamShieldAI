@@ -1,0 +1,29 @@
+{% extends "app_base.html" %}
+{% block title %}Feedback Queue — Admin{% endblock %}
+{% block page_title %}User Feedback &amp; Enterprise Requests{% endblock %}
+{% block page_subtitle %}Review incoming support messages and upgrade requests{% endblock %}
+{% block content %}
+<div class="panel">
+  {% if items %}
+    <div class="stack-sm">
+      {% for f in items %}
+      <div class="subcard">
+        <div class="subcard-head">
+          <div><strong>{{ f.category|replace('_',' ')|title }}</strong> &middot; <span class="muted">{{ f.email or 'Anonymous' }} &middot; {{ f.created_at.strftime('%d %b %Y') }}</span></div>
+          <span class="badge {{ 'badge-success' if f.status == 'closed' else ('badge-warning' if f.status == 'open' else 'badge-neutral') }}">{{ f.status|upper }}</span>
+        </div>
+        <p style="margin:8px 0;">{{ f.message }}</p>
+        <form method="post" style="display:flex;gap:8px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <input type="hidden" name="feedback_id" value="{{ f.id }}" />
+          <select name="status" style="width:130px;">
+            {% for st in ['open','reviewed','closed'] %}<option value="{{ st }}" {{ 'selected' if f.status == st }}>{{ st|capitalize }}</option>{% endfor %}
+          </select>
+          <button type="submit" class="btn btn-secondary btn-sm">Update</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}<p class="muted">No feedback items yet.</p>{% endif %}
+</div>
+{% endblock %}

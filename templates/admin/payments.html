@@ -1,0 +1,33 @@
+{% extends "app_base.html" %}
+{% block title %}Payments — Admin{% endblock %}
+{% block page_title %}Transactions &amp; Revenue{% endblock %}
+{% block page_subtitle %}Verified Razorpay Test Mode payment records{% endblock %}
+{% block content %}
+<div class="metrics-grid">
+  <div class="panel metric-panel"><span class="metric-label">Verified Revenue</span><span class="metric-value" style="color:var(--accent);">₹{{ test_revenue_inr }}</span><span class="metric-note">Razorpay</span></div>
+  <div class="panel metric-panel"><span class="metric-label">Successful</span><span class="metric-value">{{ verified_count }}</span><span class="metric-note">Captured &amp; verified</span></div>
+  <div class="panel metric-panel"><span class="metric-label">Failed</span><span class="metric-value">{{ failed_count }}</span><span class="metric-note">Rejected / cancelled</span></div>
+  <div class="panel metric-panel"><span class="metric-label">Pending</span><span class="metric-value">{{ pending_count }}</span><span class="metric-note">Awaiting capture</span></div>
+</div>
+<div class="panel">
+  {% if payments %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Date</th><th>User</th><th>Receipt</th><th>Order ID</th><th>Amount</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for p in payments %}
+        <tr>
+          <td>{{ p.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+          <td>{{ p.user.email }}</td>
+          <td><code>{{ p.receipt_number }}</code></td>
+          <td><code>{{ p.razorpay_order_id }}</code></td>
+          <td>₹{{ (p.amount_paise / 100)|round(2) }}</td>
+          <td><span class="badge {{ 'badge-success' if p.status == 'verified' else ('badge-danger' if p.status == 'failed' else 'badge-warning') }}">{{ p.status|upper }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="muted">No transactions recorded yet.</p>{% endif %}
+</div>
+{% endblock %}
