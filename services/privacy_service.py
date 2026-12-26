@@ -35,7 +35,7 @@ PATTERNS: list[tuple[str, re.Pattern[str], str]] = [
     ),
     (
         "card_number",
-        re.compile(r"\b(?:\d[ -]*?){13,16}\b"),
+        re.compile(r"\b\d(?:[ -]?\d){12,15}\b"),
         "[REDACTED-CARD]",
     ),
     (

@@ -20,6 +20,7 @@ def _safe(text: Any) -> str:
 def generate_investigation_pdf(report: dict[str, Any]) -> bytes:
     """Render an investigation report dictionary into clean PDF bytes."""
     buf = io.BytesIO()
+    safe_title_id = "".join(ch for ch in str(report.get("id", "")) if ch.isalnum() or ch in "-_")[:64]
     doc = SimpleDocTemplate(
         buf,
         pagesize=A4,
@@ -27,7 +28,7 @@ def generate_investigation_pdf(report: dict[str, Any]) -> bytes:
         rightMargin=1.8 * cm,
         topMargin=1.8 * cm,
         bottomMargin=1.8 * cm,
-        title=f"ScamShield AI Report - {report.get('id', '')}",
+        title=f"ScamShield AI Report - {safe_title_id}",
         author="ScamShield AI (Team SwagBoys)",
     )
 
@@ -91,7 +92,7 @@ def generate_investigation_pdf(report: dict[str, Any]) -> bytes:
     if breakdown:
         rows = [["Factor", "Points", "Detail"]]
         for b in breakdown:
-            rows.append([_safe(b.get("factor")), f"{b.get('points', 0)}/{b.get('max_points', '')}", _safe(b.get("detail"))])
+            rows.append([_safe(b.get("factor")), _safe(f"{b.get('points', 0)}/{b.get('max_points', '')}"), _safe(b.get("detail"))])
         t = Table(rows, colWidths=[5.4 * cm, 2.4 * cm, 9.6 * cm])
         t.setStyle(
             TableStyle(

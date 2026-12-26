@@ -12,6 +12,7 @@ from models import Subscription, TeamMembership, User
 from services.auth_service import (
     evaluate_password_strength,
     hash_password,
+    is_identifier_rate_limited,
     is_rate_limited,
     is_valid_email,
     log_admin_action,
@@ -22,14 +23,22 @@ from services.plan_service import PLANS
 
 auth_bp = Blueprint("auth", __name__)
 
+# Dummy hash used on missing-account login attempts to equalize password check timing
+_DUMMY_PASSWORD_HASH = hash_password("ScamShield-Timing-Guard-9!xQ")
+
 
 def _safe_next_url(target: str | None) -> str:
     if not target:
         return url_for("app_routes.dashboard")
-    parsed = urlparse(target)
-    if parsed.scheme or parsed.netloc or not target.startswith("/"):
+    cleaned = target.strip()
+    if not cleaned or not cleaned.startswith("/") or cleaned.startswith("//"):
         return url_for("app_routes.dashboard")
-    return target
+    if "\\" in cleaned or any(ord(ch) < 32 or ord(ch) == 127 for ch in cleaned):
+        return url_for("app_routes.dashboard")
+    parsed = urlparse(cleaned)
+    if parsed.scheme or parsed.netloc or not parsed.path.startswith("/") or parsed.path.startswith("//"):
+        return url_for("app_routes.dashboard")
+    return cleaned
 
 
 @auth_bp.route("/signup", methods=["GET", "POST"])
@@ -47,7 +56,7 @@ def signup():
         password = request.form.get("password") or ""
         confirm = request.form.get("confirm_password") or ""
 
-        if len(full_name) < 2 or len(full_name) > 120:
+        if len(full_name) < 2 or len(full_name) > 120 or any(ord(ch) < 32 or ord(ch) == 127 for ch in full_name):
             flash("Please enter your full name (2–120 characters).", "error")
             return render_template("auth/signup.html"), 400
         if not is_valid_email(email):
@@ -132,13 +141,20 @@ def _handle_login(forced_mode: str | None = None):
         email = (request.form.get("email") or "").strip().lower()
         password = request.form.get("password") or ""
 
-        if is_rate_limited("login", max_requests=15, window_seconds=300):
+        ip_bucket = "login_admin" if mode == "admin" else "login_user"
+        ip_max = 8 if mode == "admin" else 15
+        if is_rate_limited(ip_bucket, max_requests=ip_max, window_seconds=300) or (
+            email and is_identifier_rate_limited(f"{ip_bucket}_acct", email, max_requests=10, window_seconds=300)
+        ):
             flash("Too many login attempts. Please wait a few minutes and try again.", "error")
             return _render_login(mode=mode, status=429, prefill_email=email)
 
         user = User.query.filter_by(email=email).first()
+        pw_ok = verify_password(user.password_hash if user is not None else _DUMMY_PASSWORD_HASH, password)
 
-        if user is None or not verify_password(user.password_hash, password):
+        if user is None or not pw_ok:
+            if mode == "admin":
+                log_admin_action(None, "admin_login_failed", "auth", None, f"Failed admin sign-in attempt")
             flash("Invalid email or password.", "error")
             return _render_login(mode=mode, status=401, prefill_email=email)
 
@@ -207,13 +223,16 @@ def profile():
         action = request.form.get("action") or ""
         if action == "update_profile":
             full_name = (request.form.get("full_name") or "").strip()
-            if len(full_name) < 2 or len(full_name) > 120:
+            if len(full_name) < 2 or len(full_name) > 120 or any(ord(ch) < 32 or ord(ch) == 127 for ch in full_name):
                 flash("Full name must be between 2 and 120 characters.", "error")
             else:
                 user.full_name = full_name
                 db.session.commit()
                 flash("Profile updated.", "success")
         elif action == "change_password":
+            if is_identifier_rate_limited("change_password", str(user.id), max_requests=8, window_seconds=300):
+                flash("Too many password change attempts. Please wait a few minutes.", "error")
+                return redirect(url_for("auth.profile"))
             current_pw = request.form.get("current_password") or ""
             new_pw = request.form.get("new_password") or ""
             confirm_pw = request.form.get("confirm_password") or ""
@@ -228,8 +247,15 @@ def profile():
                 else:
                     user.password_hash = hash_password(new_pw)
                     db.session.commit()
+                    # Rotate session after credential change
+                    session.clear()
+                    session["user_id"] = user.id
+                    session.permanent = True
                     flash("Password changed successfully.", "success")
         elif action == "delete_account":
+            if is_identifier_rate_limited("delete_account", str(user.id), max_requests=5, window_seconds=300):
+                flash("Too many requests. Please wait a few minutes.", "error")
+                return redirect(url_for("auth.profile"))
             confirm_email = (request.form.get("confirm_email") or "").strip().lower()
             if confirm_email != user.email:
                 flash("Type your exact account email to confirm deletion.", "error")

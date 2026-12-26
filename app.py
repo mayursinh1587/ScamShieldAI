@@ -47,6 +47,21 @@ _PRIVATE_PREFIXES = (
     "/qr-scanner",
     "/safety-center",
     "/team",
+    "/shared",
+)
+
+_CSP_POLICY = (
+    "default-src 'self'; "
+    "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://*.razorpay.com https://unpkg.com; "
+    "style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data: blob: https://*.razorpay.com https://razorpay.com; "
+    "font-src 'self' data:; "
+    "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://*.razorpay.com; "
+    "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://*.razorpay.com; "
+    "object-src 'none'; "
+    "base-uri 'self'; "
+    "frame-ancestors 'self'; "
+    "form-action 'self' https://api.razorpay.com"
 )
 
 
@@ -91,6 +106,10 @@ def create_app(config_override: dict[str, Any] | None = None) -> Flask:
     secret_key = os.getenv("FLASK_SECRET_KEY", "").strip()
     if not secret_key:
         secret_key = secrets.token_hex(32)
+        if not (config_override and config_override.get("TESTING")):
+            app.logger.warning(
+                "FLASK_SECRET_KEY is not set; using ephemeral key (sessions will reset on restart)."
+            )
 
     default_db = os.getenv("DATABASE_URL", "sqlite:///scamshield.db").strip()
     if default_db.startswith("postgres://"):
@@ -183,6 +202,7 @@ def create_app(config_override: dict[str, Any] | None = None) -> Flask:
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
         response.headers.setdefault("Permissions-Policy", "camera=(self), microphone=(), geolocation=()")
         response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin-allow-popups")
+        response.headers.setdefault("Content-Security-Policy", _CSP_POLICY)
 
         if app.config.get("SESSION_COOKIE_SECURE"):
             response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")

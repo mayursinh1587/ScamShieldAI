@@ -98,8 +98,11 @@ def decode_qr_image(image_bytes: bytes) -> QrInspectionResult:
     from PIL import Image
 
     try:
+        Image.MAX_IMAGE_PIXELS = 36_000_000
         with Image.open(io.BytesIO(image_bytes)) as pil_img:
             rgb = pil_img.convert("RGB")
+            if max(rgb.size) > 1600:
+                rgb.thumbnail((1600, 1600))
             arr = np.array(rgb)
     except Exception:
         return QrInspectionResult(found=False, risk_notes=["Could not read image data for QR decoding."])
@@ -115,11 +118,12 @@ def decode_qr_image(image_bytes: bytes) -> QrInspectionResult:
     if not decoded_text or not decoded_text.strip():
         return QrInspectionResult(found=False, risk_notes=["No readable QR code was detected in this image."])
 
-    ctype, details, url_findings, notes = classify_qr_content(decoded_text)
+    cleaned_text = "".join(ch for ch in decoded_text.strip() if ch >= " " or ch in "\n\t")[:2000]
+    ctype, details, url_findings, notes = classify_qr_content(cleaned_text)
     return QrInspectionResult(
         found=True,
         content_type=ctype,
-        raw_content=decoded_text.strip()[:2000],
+        raw_content=cleaned_text,
         parsed_details=details,
         url_findings=url_findings,
         risk_notes=notes,

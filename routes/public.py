@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from xml.sax.saxutils import escape as xml_escape
 
 from flask import Blueprint, Response, current_app, flash, g, jsonify, redirect, render_template, request, url_for
 
 from extensions import db
 from models import Feedback
+from services.auth_service import is_rate_limited, is_valid_email
 from services.plan_service import PLANS
 
 public_bp = Blueprint("public", __name__)
@@ -42,11 +44,17 @@ def about():
 @public_bp.route("/support", methods=["GET", "POST"])
 def support():
     if request.method == "POST":
-        email = (request.form.get("email") or "").strip()
+        if is_rate_limited("support_feedback", max_requests=8, window_seconds=300):
+            flash("Too many feedback submissions. Please wait a few minutes and try again.", "error")
+            return render_template("public/support.html"), 429
+        email = (request.form.get("email") or "").strip()[:255]
         category = (request.form.get("category") or "general").strip()
         message = (request.form.get("message") or "").strip()
         if category not in {"general", "bug", "feature", "enterprise_request"}:
             category = "general"
+        if email and not is_valid_email(email):
+            flash("Please enter a valid email address or leave it blank.", "error")
+            return render_template("public/support.html"), 400
         if len(message) < 10:
             flash("Please enter at least 10 characters describing your feedback or question.", "error")
         else:
@@ -97,7 +105,7 @@ def robots_txt():
 
 @public_bp.get("/sitemap.xml")
 def sitemap_xml():
-    base = request.url_root.rstrip("/")
+    base = xml_escape(request.url_root.rstrip("/"))
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     urls = [
         ("/", "1.0", "weekly"),

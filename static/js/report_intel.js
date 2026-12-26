@@ -17,7 +17,7 @@
   const cyEl = document.getElementById("cy-graph");
   const detailEl = document.getElementById("cy-node-detail");
   if (cyEl) {
-    fetch(`/reports/${publicId}/graph`, { headers: { Accept: "application/json" } })
+    fetch(`/reports/${encodeURIComponent(publicId)}/graph`, { headers: { Accept: "application/json" } })
       .then((r) => (r.ok ? r.json() : null))
       .then((graph) => {
         if (!graph || !Array.isArray(graph.nodes) || graph.nodes.length === 0 || typeof window.cytoscape !== "function") {
@@ -111,7 +111,7 @@
     msgBox.scrollTop = msgBox.scrollHeight;
   }
 
-  fetch(`/api/reports/${publicId}/copilot`, { headers: { Accept: "application/json" } })
+  fetch(`/api/reports/${encodeURIComponent(publicId)}/copilot`, { headers: { Accept: "application/json" } })
     .then((r) => (r.ok ? r.json() : { messages: [] }))
     .then((d) => {
       (d.messages || []).forEach(appendBubble);
@@ -132,7 +132,7 @@
     copInput.value = "";
     copBtn.disabled = true;
     try {
-      const resp = await fetch(`/api/reports/${publicId}/copilot`, {
+      const resp = await fetch(`/api/reports/${encodeURIComponent(publicId)}/copilot`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
         body: JSON.stringify({ question: q }),

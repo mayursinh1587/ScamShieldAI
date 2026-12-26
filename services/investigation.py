@@ -19,7 +19,7 @@ from services.url_intelligence import UrlFinding, UrlIntelligenceService
 from services.youcom_service import YouComService
 
 OTP_PATTERN = re.compile(r"\b(\d{4,8})\b(?=\s*(?:is your|otp|code|pin|passcode))", re.IGNORECASE)
-CARD_PATTERN = re.compile(r"\b(?:\d[ -]*?){13,16}\b")
+CARD_PATTERN = re.compile(r"\b\d(?:[ -]?\d){12,15}\b")
 
 
 def redact_sensitive_preview(text: str, max_len: int = 200) -> str:

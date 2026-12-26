@@ -125,16 +125,31 @@ class UrlIntelligenceService:
 
     def inspect_url(self, url: str, *, claimed_brand: str | None = None) -> UrlFinding:
         """Inspect a URL's syntactic structure without connecting to it."""
-        raw = url.strip()
-        parsed = urlparse(raw)
-        scheme = parsed.scheme.lower()
-        host = (parsed.hostname or "").lower()
-        path = parsed.path or ""
+        raw = (url or "").strip()[:2048]
         flags: list[str] = []
+        try:
+            parsed = urlparse(raw)
+            scheme = (parsed.scheme or "").lower()
+            host = (parsed.hostname or "").lower()
+            path = parsed.path or ""
+            port = parsed.port
+            username = parsed.username
+            password = parsed.password
+        except ValueError:
+            return UrlFinding(
+                url=raw[:300],
+                scheme="invalid",
+                host="",
+                is_https=False,
+                structural_flags=["non_https_scheme", "malformed_url"],
+                path="",
+                subdomain_depth=0,
+                risk_notes=["URL is syntactically malformed and could not be safely parsed."],
+            )
 
         if scheme != "https":
             flags.append("non_https_scheme")
-        if parsed.username or parsed.password:
+        if username or password:
             flags.append("embedded_userinfo")
         if host.startswith("xn--") or ".xn--" in host:
             flags.append("punycode_hostname")
@@ -165,7 +180,7 @@ class UrlIntelligenceService:
         if not is_ip and any(host.endswith(tld) for tld in HIGH_ABUSE_TLDS):
             flags.append("high_abuse_tld")
 
-        if parsed.port is not None and parsed.port not in (80, 443):
+        if port is not None and port not in (80, 443):
             flags.append("non_standard_port")
 
         lower_host_path = f"{host}{path}".lower()

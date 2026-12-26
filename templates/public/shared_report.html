@@ -16,7 +16,7 @@
     <h3 style="margin-top:14px;">Warning Signs</h3>
     <ul class="clean-list">{% for w in report.warning_signs %}<li><strong>[{{ w.severity }}] {{ w.title }}</strong> — {{ w.explanation }}</li>{% else %}<li>None reported.</li>{% endfor %}</ul>
     <h3 style="margin-top:14px;">Evidence Citations</h3>
-    <ul class="clean-list">{% for ev in report.evidence %}<li><strong>[{{ ev.id }}] {{ ev.title }}</strong> ({{ ev.domain }}) — <a href="{{ ev.url }}" target="_blank" rel="noopener noreferrer">Source</a></li>{% else %}<li>No citations attached.</li>{% endfor %}</ul>
+    <ul class="clean-list">{% for ev in report.evidence %}<li><strong>[{{ ev.id }}] {{ ev.title }}</strong> ({{ ev.domain }}){% if ev.url and ev.url.startswith(('http://','https://')) %} — <a href="{{ ev.url }}" target="_blank" rel="noopener noreferrer">Source</a>{% endif %}</li>{% else %}<li>No citations attached.</li>{% endfor %}</ul>
     <h3 style="margin-top:14px;">Recommended Actions</h3>
     <ul class="clean-list">{% for r in report.recommendations %}<li>{{ r }}</li>{% endfor %}</ul>
     <h3 style="margin-top:14px;">Limitations</h3>

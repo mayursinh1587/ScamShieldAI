@@ -35,7 +35,14 @@ from models import (
     TeamMembership,
     User,
 )
-from services.auth_service import is_valid_email, login_required, validate_uploaded_image
+from services.auth_service import (
+    escape_like,
+    is_identifier_rate_limited,
+    is_rate_limited,
+    is_valid_email,
+    login_required,
+    validate_uploaded_image,
+)
 from services.copilot_service import InvestigationCopilotService
 from services.graph_service import build_evidence_graph
 from services.investigation import InvestigationRequest, redact_sensitive_preview
@@ -154,12 +161,14 @@ def _user_can_access_investigation(user: User, inv: Investigation) -> bool:
     return False
 
 
-def _get_user_active_org(user: User) -> Organization | None:
+def _get_user_active_org(user: User, *, require_write: bool = False) -> Organization | None:
     owned = Organization.query.filter_by(owner_id=user.id).first()
     if owned:
         return owned
     mem = TeamMembership.query.filter_by(user_id=user.id, status="active").first()
     if mem:
+        if require_write and mem.role == "viewer":
+            return None
         return db.session.get(Organization, mem.org_id)
     return None
 
@@ -261,13 +270,14 @@ def history():
         except ValueError:
             date_to = ""
     if q:
-        like = f"%{q}%"
+        q = q[:120]
+        like = f"%{escape_like(q)}%"
         query = query.filter(
             db.or_(
-                Investigation.input_preview.ilike(like),
-                Investigation.summary.ilike(like),
-                Investigation.category.ilike(like),
-                Investigation.public_id.ilike(like),
+                Investigation.input_preview.ilike(like, escape="\\"),
+                Investigation.summary.ilike(like, escape="\\"),
+                Investigation.category.ilike(like, escape="\\"),
+                Investigation.public_id.ilike(like, escape="\\"),
             )
         )
 
@@ -355,10 +365,11 @@ def download_report_pdf(public_id: str):
         abort(403)
 
     pdf_bytes = generate_investigation_pdf(inv.to_contract_dict())
+    safe_id = re.sub(r"[^A-Za-z0-9_-]", "", inv.public_id or "")[:64] or "report"
     return Response(
         pdf_bytes,
         mimetype="application/pdf",
-        headers={"Content-Disposition": f'attachment; filename="ScamShield-{inv.public_id}.pdf"'},
+        headers={"Content-Disposition": f'attachment; filename="ScamShield-{safe_id}.pdf"'},
     )
 
 
@@ -367,6 +378,20 @@ def download_report_pdf(public_id: str):
 def api_investigate():
     """Real end-to-end 8-module investigation endpoint enforcing plans & atomic quota."""
     user: User = g.current_user
+    if is_identifier_rate_limited("api_investigate_u", str(user.id), max_requests=20, window_seconds=60) or is_rate_limited(
+        "api_investigate_ip", max_requests=40, window_seconds=60
+    ):
+        return (
+            jsonify(
+                {
+                    "error": {
+                        "code": "rate_limited",
+                        "message": "Too many investigation requests. Please wait a minute and retry.",
+                    }
+                }
+            ),
+            429,
+        )
     plan = effective_plan_config(user)
 
     image_bytes = None
@@ -430,18 +455,52 @@ def api_investigate():
             ),
             403,
         )
-    if url and not url.startswith(("http://", "https://")):
-        return (
-            jsonify(
-                {
-                    "error": {
-                        "code": "invalid_request",
-                        "message": "Submitted URL must start with http:// or https://.",
+    if output_language != "auto" and output_language not in SUPPORTED_LANGUAGES:
+        output_language = "auto"
+
+    if url:
+        if len(url) > 2048 or any(ord(ch) < 32 or ord(ch) == 127 for ch in url):
+            return (
+                jsonify(
+                    {
+                        "error": {
+                            "code": "invalid_request",
+                            "message": "Submitted URL is too long or contains invalid control characters.",
+                        }
                     }
-                }
-            ),
-            400,
-        )
+                ),
+                400,
+            )
+        if not url.lower().startswith(("http://", "https://")):
+            return (
+                jsonify(
+                    {
+                        "error": {
+                            "code": "invalid_request",
+                            "message": "Submitted URL must start with http:// or https://.",
+                        }
+                    }
+                ),
+                400,
+            )
+        try:
+            from urllib.parse import urlparse
+
+            parsed_url = urlparse(url)
+            if not parsed_url.hostname:
+                raise ValueError("missing host")
+        except ValueError:
+            return (
+                jsonify(
+                    {
+                        "error": {
+                            "code": "invalid_request",
+                            "message": "Submitted URL is malformed.",
+                        }
+                    }
+                ),
+                400,
+            )
 
     allowed, used_after, limit = consume_investigation_quota(user)
     if not allowed:
@@ -458,7 +517,7 @@ def api_investigate():
         )
 
     input_type = "screenshot" if image_bytes else ("url" if (url and not text) else ("mixed" if (url and text) else "message"))
-    org = _get_user_active_org(user) if (share_with_org and plan["team_workspace"]) else None
+    org = _get_user_active_org(user, require_write=True) if (share_with_org and plan["team_workspace"]) else None
 
     orchestrator = current_app.extensions["orchestrator"]
     try:
@@ -519,10 +578,14 @@ def api_investigate():
 @app_routes_bp.post("/api/privacy/preview")
 @login_required
 def api_privacy_preview():
+    if is_identifier_rate_limited("api_privacy_preview", str(g.current_user.id), max_requests=40, window_seconds=60):
+        return jsonify({"error": {"code": "rate_limited", "message": "Too many preview requests."}}), 429
     data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({"error": {"code": "invalid_request", "message": "Expected a JSON object."}}), 400
     res = redact_sensitive_content(
         str(data.get("text") or "")[:10000],
-        url=str(data.get("url") or "").strip() or None,
+        url=str(data.get("url") or "").strip()[:2048] or None,
         has_image=bool(data.get("has_image", False)),
     )
     return jsonify(res.to_dict()), 200
@@ -560,6 +623,8 @@ def api_copilot_history(public_id: str):
 @login_required
 def api_copilot_ask(public_id: str):
     user: User = g.current_user
+    if is_identifier_rate_limited("api_copilot", str(user.id), max_requests=20, window_seconds=60):
+        return jsonify({"error": {"code": "rate_limited", "message": "Too many Copilot requests. Please slow down."}}), 429
     plan = effective_plan_config(user)
     if not plan.get("copilot"):
         return (
@@ -609,16 +674,29 @@ def api_copilot_ask(public_id: str):
 
     orchestrator = current_app.extensions["orchestrator"]
     copilot = current_app.extensions.get("copilot_service") or InvestigationCopilotService(youcom_service=orchestrator.youcom)
+    req_lang = str(data.get("language") or "").strip().lower()
+    preferred_lang = req_lang if req_lang in SUPPORTED_LANGUAGES else (inv.output_language if inv.output_language in SUPPORTED_LANGUAGES else "en")
     try:
         ans = copilot.answer_question(
             question,
             inv.to_contract_dict(),
             history=history,
             allow_live_search=bool(plan.get("deep_research")),
-            preferred_language=str(data.get("language") or inv.output_language or "en"),
+            preferred_language=preferred_lang,
         )
     except Exception as exc:
-        return jsonify({"error": {"code": "copilot_error", "message": str(exc)}}), 502
+        current_app.logger.warning("copilot_error req_id=%s type=%s", getattr(g, "request_id", "-"), type(exc).__name__)
+        return (
+            jsonify(
+                {
+                    "error": {
+                        "code": "copilot_error",
+                        "message": "AI Copilot is temporarily unavailable. Please try again shortly.",
+                    }
+                }
+            ),
+            502,
+        )
 
     asst_msg = CopilotMessage(
         investigation_id=inv.id,
@@ -644,6 +722,8 @@ def qr_scanner_page():
 @login_required
 def api_qr_analyze():
     user: User = g.current_user
+    if is_identifier_rate_limited("api_qr", str(user.id), max_requests=15, window_seconds=60):
+        return jsonify({"error": {"code": "rate_limited", "message": "Too many QR scan requests. Please slow down."}}), 429
     plan = effective_plan_config(user)
     if not plan.get("qr_investigation"):
         return (
@@ -674,15 +754,29 @@ def api_qr_analyze():
         if allowed:
             orchestrator = current_app.extensions["orchestrator"]
             target_url = qr_result.raw_content if qr_result.content_type == "url" else None
-            inv_res = orchestrator.investigate(
-                InvestigationRequest(
-                    text=f"Decoded QR ({qr_result.content_type}): {qr_result.raw_content}",
-                    url=target_url,
-                    qr_payload=payload,
-                    allow_identity_verification=plan["identity_verification"],
-                    allow_deep_research=False,
+            try:
+                inv_res = orchestrator.investigate(
+                    InvestigationRequest(
+                        text=f"Decoded QR ({qr_result.content_type}): {qr_result.raw_content[:2000]}",
+                        url=target_url,
+                        qr_payload=payload,
+                        allow_identity_verification=plan["identity_verification"],
+                        allow_deep_research=False,
+                    )
                 )
-            )
+            except Exception:
+                refund_investigation_quota(user)
+                return (
+                    jsonify(
+                        {
+                            "error": {
+                                "code": "internal_error",
+                                "message": "QR full investigation failed unexpectedly. Your quota was refunded.",
+                            }
+                        }
+                    ),
+                    500,
+                )
             rdict = inv_res.to_contract_dict()
             inv = _persist_investigation(
                 user,
@@ -715,9 +809,11 @@ def safety_center():
 @app_routes_bp.post("/api/safety/respond")
 @login_required
 def api_safety_respond():
+    if is_identifier_rate_limited("api_safety", str(g.current_user.id), max_requests=30, window_seconds=60):
+        return jsonify({"error": {"code": "rate_limited", "message": "Too many requests."}}), 429
     data = request.get_json(silent=True) or {}
     selected = data.get("situations") if isinstance(data.get("situations"), list) else []
-    return jsonify(generate_response_plan([str(s) for s in selected])), 200
+    return jsonify(generate_response_plan([str(s) for s in selected[:12]])), 200
 
 
 @app_routes_bp.get("/reports/<public_id>/graph")
@@ -814,6 +910,8 @@ def billing():
 @login_required
 def create_payment_order():
     user: User = g.current_user
+    if is_identifier_rate_limited("pay_create_order", str(user.id), max_requests=10, window_seconds=300):
+        return jsonify({"error": {"code": "rate_limited", "message": "Too many payment order attempts. Please wait."}}), 429
     payment_service = current_app.extensions["payment_service"]
     try:
         order = payment_service.create_pro_order(user)
@@ -835,6 +933,8 @@ def api_entitlements():
 @login_required
 def verify_payment():
     user: User = g.current_user
+    if is_identifier_rate_limited("pay_verify", str(user.id), max_requests=15, window_seconds=300):
+        return jsonify({"error": {"code": "rate_limited", "message": "Too many verification attempts. Please wait."}}), 429
     payment_service = current_app.extensions["payment_service"]
     data = request.get_json(silent=True) or {}
     try:
@@ -868,6 +968,8 @@ def verify_payment():
 def reconcile_payments():
     """Safely reconcile the current user's pending test orders directly with Razorpay."""
     user: User = g.current_user
+    if is_identifier_rate_limited("pay_reconcile", str(user.id), max_requests=10, window_seconds=300):
+        return jsonify({"error": {"code": "rate_limited", "message": "Too many reconciliation checks. Please wait."}}), 429
     payment_service = current_app.extensions["payment_service"]
     try:
         recovered = payment_service.reconcile_pending_orders(user)
@@ -889,6 +991,8 @@ def reconcile_payments():
 @csrf.exempt
 def razorpay_webhook():
     """Signed Razorpay Test Mode webhook handler (active when RAZORPAY_WEBHOOK_SECRET is set)."""
+    if is_rate_limited("razorpay_webhook", max_requests=120, window_seconds=60):
+        return jsonify({"error": {"code": "rate_limited", "message": "Too many webhook requests."}}), 429
     payment_service = current_app.extensions["payment_service"]
     if not payment_service.webhook_configured:
         return (
@@ -929,6 +1033,8 @@ def payment_success(payment_id: int):
 @login_required
 def payment_failure():
     user: User = g.current_user
+    if is_identifier_rate_limited("pay_failure", str(user.id), max_requests=20, window_seconds=300):
+        return jsonify({"error": {"code": "rate_limited", "message": "Too many requests."}}), 429
     payment_service = current_app.extensions["payment_service"]
     data = request.get_json(silent=True) or {}
     payment_service.record_failure(
@@ -951,8 +1057,11 @@ def billing_downgrade():
 @login_required
 def enterprise_request():
     user: User = g.current_user
-    company = (request.form.get("company") or "").strip()
-    notes = (request.form.get("notes") or "").strip()
+    if is_identifier_rate_limited("enterprise_req", str(user.id), max_requests=5, window_seconds=600):
+        flash("Too many enterprise requests. Please wait before submitting again.", "error")
+        return redirect(url_for("app_routes.billing"))
+    company = "".join(ch for ch in (request.form.get("company") or "").strip() if ch >= " ")[:140]
+    notes = (request.form.get("notes") or "").strip()[:1500]
     if len(company) < 2:
         flash("Please provide your organization name.", "error")
     else:
@@ -960,7 +1069,7 @@ def enterprise_request():
             user_id=user.id,
             email=user.email,
             category="enterprise_request",
-            message=f"Enterprise Upgrade Request — Org: {company}. Notes: {notes[:1500]}",
+            message=f"Enterprise Upgrade Request — Org: {company}. Notes: {notes}",
             status="open",
         )
         db.session.add(fb)
@@ -991,7 +1100,11 @@ def team():
     plan = effective_plan_config(user)
     org = _get_user_active_org(user)
 
+    newly_generated_api_key: str | None = None
     if request.method == "POST":
+        if is_identifier_rate_limited("team_action", str(user.id), max_requests=20, window_seconds=300):
+            flash("Too many team actions. Please wait a few minutes.", "error")
+            return redirect(url_for("app_routes.team"))
         if not plan["team_workspace"]:
             flash("Team workspace features require an Enterprise plan.", "error")
             return redirect(url_for("app_routes.billing"))
@@ -1052,7 +1165,24 @@ def team():
                 owner_mem.api_key_prefix = raw_key[:14]
                 owner_mem.api_key_hash = generate_password_hash(raw_key)
                 db.session.commit()
-                flash(f"New API key generated (shown once — save securely): {raw_key}", "success")
+                # Render once in response body (never store raw secret in signed session cookie)
+                newly_generated_api_key = raw_key
+                members = TeamMembership.query.filter_by(org_id=org.id).all()
+                shared_reports = (
+                    Investigation.query.filter_by(org_id=org.id, is_shared_with_org=True)
+                    .order_by(Investigation.created_at.desc())
+                    .limit(25)
+                    .all()
+                )
+                return render_template(
+                    "user/team.html",
+                    plan=plan,
+                    org=org,
+                    members=members,
+                    shared_reports=shared_reports,
+                    api_key_prefix=owner_mem.api_key_prefix,
+                    newly_generated_api_key=newly_generated_api_key,
+                )
         return redirect(url_for("app_routes.team"))
 
     members = TeamMembership.query.filter_by(org_id=org.id).all() if org else []
@@ -1072,4 +1202,5 @@ def team():
         members=members,
         shared_reports=shared_reports,
         api_key_prefix=owner_mem.api_key_prefix if owner_mem else None,
+        newly_generated_api_key=newly_generated_api_key,
     )

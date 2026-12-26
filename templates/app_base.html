@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="csrf-token" content="{{ csrf_token() }}" />
   <title>{% block title %}{{ app_name }}{% endblock %}</title>
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}" />
   <script>
     (function(){try{var p=localStorage.getItem('scamshield_theme_pref_v2')||'dark';var t=p==='system'?(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):p;document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
   </script>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/platform.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/platform.css', v='20261226r2') }}" />
 </head>
 <body class="glass-app-body">
   <a class="skip-link" href="#app-main">Skip to main content</a>
@@ -237,7 +237,7 @@
   </div>
 
   <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
-  <script src="{{ url_for('static', filename='js/platform.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/platform.js', v='20261226r2') }}" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

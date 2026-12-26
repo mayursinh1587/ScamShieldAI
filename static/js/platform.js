@@ -84,13 +84,35 @@
   function setMobileDrawer(open) {
     shell?.classList.toggle("is-mobile-open", open);
     document.body.classList.toggle("nav-locked", open);
+    const menuBtn = document.getElementById("mobile-menu-btn");
+    if (menuBtn) menuBtn.setAttribute("aria-expanded", String(open));
   }
   document.getElementById("mobile-menu-btn")?.addEventListener("click", () => {
     setMobileDrawer(!shell?.classList.contains("is-mobile-open"));
   });
   document.getElementById("sidebar-backdrop")?.addEventListener("click", () => setMobileDrawer(false));
+  document.querySelectorAll("#sidebar a").forEach((a) => {
+    a.addEventListener("click", () => {
+      if (window.innerWidth <= 960) setMobileDrawer(false);
+    });
+  });
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 960 && shell?.classList.contains("is-mobile-open")) {
+      setMobileDrawer(false);
+    }
+    if (window.innerWidth > 960 && pubLinks?.classList.contains("is-open")) {
+      pubLinks.classList.remove("is-open");
+      pubBtn?.setAttribute("aria-expanded", "false");
+    }
+  }, { passive: true });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") setMobileDrawer(false);
+    if (e.key === "Escape") {
+      setMobileDrawer(false);
+      if (pubLinks?.classList.contains("is-open")) {
+        pubLinks.classList.remove("is-open");
+        pubBtn?.setAttribute("aria-expanded", "false");
+      }
+    }
   });
 
   // Profile dropdown
@@ -455,7 +477,7 @@
       objUrl = URL.createObjectURL(file);
       if (img) img.src = objUrl;
       if (nameEl) nameEl.textContent = file.name;
-      if (sizeEl) sizeEl.textContent = `${(file.size / 1024).toFixed(1)} KB Â· Ready to inspect`;
+      if (sizeEl) sizeEl.textContent = `${(file.size / 1024).toFixed(1)} KB · Ready to inspect`;
       prompt.hidden = true;
       preview.hidden = false;
     };
@@ -557,7 +579,7 @@
 
     const syncLabel = () => {
       const opt = sel.options[sel.selectedIndex] || sel.options[0];
-      labelSpan.textContent = opt ? opt.textContent : "Selectâ€¦";
+      labelSpan.textContent = opt ? opt.textContent : "Select…";
       trigger.disabled = sel.disabled;
     };
     syncLabel();
@@ -609,11 +631,13 @@
       const spaceBelow = window.innerHeight - rect.bottom - 12;
       const openUp = spaceBelow < menuRect.height && rect.top > menuRect.height + 12;
       const top = openUp ? Math.max(8, rect.top - menuRect.height - 6) : Math.min(window.innerHeight - menuRect.height - 8, rect.bottom + 6);
-      const width = Math.max(rect.width, 176);
+      const maxW = Math.max(120, window.innerWidth - 16);
+      const width = Math.min(maxW, Math.max(rect.width, 176));
       const left = Math.min(Math.max(8, rect.left), window.innerWidth - width - 8);
       menu.style.top = `${top}px`;
       menu.style.left = `${left}px`;
       menu.style.width = `${width}px`;
+      menu.style.maxWidth = `${maxW}px`;
 
       trigger.setAttribute("aria-expanded", "true");
       openMenu = menu;

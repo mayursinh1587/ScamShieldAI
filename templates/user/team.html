@@ -59,6 +59,12 @@
       <div class="panel">
         <h3>Developer API Key</h3>
         <p class="panel-sub">Active key prefix: <code>{{ api_key_prefix or 'None generated' }}</code></p>
+        {% if newly_generated_api_key %}
+        <div class="callout" style="margin-top:10px;">
+          <strong>New API key generated (shown once — copy and store securely):</strong>
+          <div class="mono-url" style="margin-top:6px;">{{ newly_generated_api_key }}</div>
+        </div>
+        {% endif %}
         {% if org.owner_id == current_user.id %}
         <form method="post" style="margin-top:10px;">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />

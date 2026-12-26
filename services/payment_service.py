@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import secrets
 from datetime import datetime, timezone
 from typing import Any
@@ -31,6 +32,9 @@ from services.plan_service import PLANS, activate_pro_subscription
 
 class PaymentError(Exception):
     """Raised for configuration, signature, ownership, capture, or API failures."""
+
+
+_RZP_ID_RE = re.compile(r"^[A-Za-z0-9_]{4,80}$")
 
 
 class RazorpayTestService:
@@ -203,10 +207,11 @@ class RazorpayTestService:
             raise PaymentError("Captured payment currency does not match INR.")
 
         order_notes = rzp_order.get("notes") or {}
-        if isinstance(order_notes, dict):
-            note_uid = order_notes.get("user_id")
-            if note_uid is not None and str(note_uid) != str(user.id):
-                raise PaymentError("Order ownership mismatch detected. Upgrade rejected.")
+        if not isinstance(order_notes, dict):
+            raise PaymentError("Order ownership metadata missing. Upgrade rejected.")
+        note_uid = order_notes.get("user_id")
+        if note_uid is None or str(note_uid) != str(user.id):
+            raise PaymentError("Order ownership mismatch detected. Upgrade rejected.")
 
         if int(rzp_order.get("amount") or 0) != int(record.amount_paise):
             raise PaymentError("Order amount mismatch detected.")
@@ -250,6 +255,8 @@ class RazorpayTestService:
         signature = (razorpay_signature or "").strip()
         if not order_id or not payment_id or not signature:
             raise PaymentError("Missing Razorpay payment verification fields.")
+        if not _RZP_ID_RE.match(order_id) or not _RZP_ID_RE.match(payment_id) or len(signature) > 256:
+            raise PaymentError("Invalid Razorpay payment identifier format.")
 
         record = Payment.query.filter_by(razorpay_order_id=order_id, user_id=user.id).first()
         if record is None:

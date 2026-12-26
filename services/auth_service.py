@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import io
 import re
 import threading
@@ -21,6 +22,10 @@ EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 ALLOWED_IMAGE_FORMATS = {"PNG": "image/png", "JPEG": "image/jpeg", "WEBP": "image/webp"}
 MAX_IMAGE_DIMENSION = 6000
+MAX_IMAGE_PIXELS = MAX_IMAGE_DIMENSION * MAX_IMAGE_DIMENSION
+
+# Global Pillow decompression-bomb guard (applies across all image opens)
+Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
 
 
 class RateLimiter:
@@ -129,9 +134,11 @@ def validate_uploaded_image(file_storage) -> tuple[bytes | None, str | None, str
             w, h = img.size
             if w <= 0 or h <= 0 or w > MAX_IMAGE_DIMENSION or h > MAX_IMAGE_DIMENSION:
                 return None, None, "Image dimensions are invalid or exceed 6000px."
+            if (w * h) > MAX_IMAGE_PIXELS:
+                return None, None, "Image pixel count exceeds the safe processing limit."
             img.verify()
-    except (UnidentifiedImageError, OSError, ValueError):
-        return None, None, "Uploaded file is not a valid image."
+    except (UnidentifiedImageError, Image.DecompressionBombError, OSError, ValueError):
+        return None, None, "Uploaded file is not a valid or safe image."
 
     return raw, ALLOWED_IMAGE_FORMATS[fmt], None
 
@@ -227,8 +234,27 @@ def log_admin_action(
     db.session.commit()
 
 
+def escape_like(term: str) -> str:
+    """Escape SQL LIKE wildcards so user search terms match literally."""
+    return (term or "").replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 def is_rate_limited(bucket_name: str, *, max_requests: int = 12, window_seconds: int = 300) -> bool:
     if current_app.config.get("TESTING"):
         return False
     ip = request.remote_addr or "unknown"
     return not auth_rate_limiter.is_allowed(f"{bucket_name}:{ip}", max_requests, window_seconds)
+
+
+def is_identifier_rate_limited(
+    bucket_name: str,
+    identifier: str,
+    *,
+    max_requests: int = 12,
+    window_seconds: int = 300,
+) -> bool:
+    """Rate limit by hashed identifier (e.g. user ID or email) without storing PII keys."""
+    if current_app.config.get("TESTING"):
+        return False
+    digest = hashlib.sha256((identifier or "unknown").encode("utf-8")).hexdigest()[:24]
+    return not auth_rate_limiter.is_allowed(f"{bucket_name}:id:{digest}", max_requests, window_seconds)

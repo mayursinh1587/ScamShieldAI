@@ -53,15 +53,23 @@ class EvidenceItem:
 
 def _clean_snippet(raw: str, max_len: int = 600) -> str:
     """Strip HTML comments/tags and collapse whitespace from untrusted web snippets."""
-    text = re.sub(r"<!--.*?-->", " ", raw or "", flags=re.DOTALL)
+    bounded = (raw or "")[:4000]
+    text = re.sub(r"<!--.*?-->", " ", bounded, flags=re.DOTALL)
     text = re.sub(r"<[^>]+>", " ", text)
+    text = "".join(ch for ch in text if ch >= " " or ch in "\n\t")
     text = re.sub(r"\s+", " ", text).strip()
     return text[:max_len]
 
 
 def _normalize_url(url: str) -> str:
-    parsed = urlparse((url or "").strip())
-    return f"{parsed.scheme.lower()}://{(parsed.hostname or '').lower()}{parsed.path.rstrip('/')}"
+    try:
+        parsed = urlparse((url or "").strip()[:2048])
+        host = (parsed.hostname or "").lower()
+        if not host:
+            return ""
+        return f"{parsed.scheme.lower()}://{host}{parsed.path.rstrip('/')}"
+    except ValueError:
+        return ""
 
 
 def _classify_category(domain: str, title: str, snippet: str, claimed_domain: str | None = None) -> str:
