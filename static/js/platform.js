@@ -830,3 +830,18 @@
   resize();
   rafId = requestAnimationFrame(draw);
 })();
+
+
+// Mobile UX Polish: auto-close off-canvas sidebar drawer when tapping a nav link
+(() => {
+  const shell = document.getElementById("app-shell");
+  if (!shell) return;
+  document.querySelectorAll(".blur-nav-item").forEach((link) => {
+    link.addEventListener("click", () => {
+      if (window.innerWidth <= 960 && shell.classList.contains("is-mobile-open")) {
+        shell.classList.remove("is-mobile-open");
+        document.body.classList.remove("nav-locked");
+      }
+    });
+  });
+})();

@@ -6128,3 +6128,423 @@ html[data-theme="light"] .ss-shield-watermark {
     opacity: 0.05;
   }
 }
+
+
+/* ======================================
+   MOBILE-FIRST RESPONSIVE & TOUCH POLISH
+   (320px -> 960px: Zero Overflow, Smooth Touch, iOS Safe)
+   ====================================== */
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pub-main,
+.blur-shell,
+.glass-app-body {
+  min-height: 100dvh;
+}
+
+/* Safe touch scroll containers */
+.table-wrap,
+.blur-sb-nav,
+.billing-tabs,
+.mode-tabs,
+.glass-pill-nav {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Disable heavy hover transforms/tilt on touch screens for buttery scroll */
+@media (hover: none) and (pointer: coarse) {
+  .is-tilt-card,
+  .features-grid .panel:hover,
+  .metrics-grid .metric-panel:hover,
+  .pricing-grid .pricing-card:hover,
+  .agro-task-card:hover,
+  .agro-mini-card:hover {
+    transform: none !important;
+  }
+  .panel::after,
+  .agro-task-card::after {
+    display: none !important;
+  }
+}
+
+/* ---- Tablet & Small Laptop (<= 960px) ---- */
+@media (max-width: 960px) {
+  .blur-shell,
+  .blur-shell.is-collapsed {
+    display: block;
+    padding: 10px 12px 24px;
+  }
+  .blur-sidebar {
+    position: fixed !important;
+    top: 10px !important;
+    left: 10px !important;
+    width: min(84vw, 290px) !important;
+    height: calc(100dvh - 20px) !important;
+    z-index: 90;
+    border-radius: 22px;
+    padding: 14px 12px;
+    transform: translate3d(-115%, 0, 0);
+    transition: transform 280ms var(--ease-silk);
+  }
+  .blur-shell.is-mobile-open .blur-sidebar {
+    transform: translate3d(0, 0, 0);
+  }
+  .blur-shell.is-mobile-open .sidebar-backdrop {
+    display: block;
+    z-index: 80;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .blur-collapse-fab {
+    display: none !important;
+  }
+  .blur-shell .mobile-menu-btn {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  .blur-topbar {
+    padding: 12px 14px;
+    border-radius: 18px;
+    gap: 10px;
+  }
+  .blur-topbar-left {
+    flex: 1;
+    min-width: 0;
+  }
+  .blur-page-heading h1 {
+    font-size: 1.32rem;
+    line-height: 1.2;
+  }
+  .blur-page-heading p {
+    font-size: 12.5px;
+  }
+  .blur-workspace {
+    gap: 14px;
+    padding: 0;
+  }
+  .rzp-integrated-grid,
+  .two-col,
+  .three-col,
+  .workspace-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .kanban-board,
+  .kanban-board.kanban-5-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .auth-split-wrap {
+    width: calc(100% - 1.25rem);
+    margin: 14px auto 8px;
+  }
+  .auth-split-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px;
+    border-radius: 22px;
+  }
+  .auth-visual-panel {
+    min-height: 228px;
+    padding: 20px 18px;
+    border-radius: 16px;
+  }
+  .auth-orb-stage {
+    min-height: 132px;
+  }
+  .auth-glass-orb {
+    width: 112px;
+    height: 112px;
+  }
+  .motion-ring-1 {
+    width: 148px;
+    height: 148px;
+  }
+  .motion-ring-2 {
+    width: 192px;
+    height: 192px;
+  }
+  .mw-word {
+    font-size: clamp(1.85rem, 8.2vw, 2.5rem);
+  }
+  .mw-ai {
+    font-size: 0.78rem;
+    letter-spacing: 0.28em;
+    padding: 4px 12px;
+  }
+  .auth-visual-copy h2 {
+    font-size: 1.25rem;
+    margin-bottom: 4px;
+  }
+  .auth-visual-copy p {
+    font-size: 13px;
+  }
+  .auth-form-surface {
+    padding: 22px 18px;
+    border-radius: 16px;
+  }
+}
+
+/* ---- Phones (<= 768px) ---- */
+@media (max-width: 768px) {
+  /* Prevent annoying iOS Safari auto-zoom on input focus */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  select,
+  textarea,
+  .ss-select-trigger {
+    font-size: 16px !important;
+  }
+
+  .container {
+    width: calc(100% - 1.5rem);
+  }
+  .pub-nav {
+    height: 60px;
+    gap: 10px;
+  }
+  .brand-logo-nav {
+    height: 32px;
+    max-width: 148px;
+  }
+  .pub-links {
+    top: 60px;
+    padding: 16px;
+    gap: 10px;
+    border-radius: 0 0 20px 20px;
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+  }
+  html[data-theme="dark"] .pub-links {
+    background: rgba(14, 14, 18, 0.94);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  html[data-theme="light"] .pub-links {
+    background: rgba(240, 249, 255, 0.96);
+    border-bottom: 1px solid rgba(2, 132, 199, 0.2);
+  }
+  .pub-links > a:not(.btn):not(.btn-agro-cta):not(.btn-glass-pill) {
+    padding: 10px 12px;
+    border-radius: 12px;
+  }
+  .pub-links .btn-agro-cta,
+  .pub-links .btn-glass-pill {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .landing-hero {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 28px 0 20px;
+  }
+  .landing-hero h1 {
+    font-size: clamp(1.85rem, 8vw, 2.35rem);
+  }
+  .hero-lead {
+    font-size: 14.5px;
+    margin-bottom: 18px;
+  }
+  .section-block {
+    padding: 24px 0;
+  }
+  .panel {
+    padding: 16px;
+    border-radius: 16px;
+  }
+  .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .metric-panel {
+    padding: 14px;
+  }
+  .metric-value {
+    font-size: 1.55rem;
+  }
+  .features-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .pricing-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  /* Scrollable Billing Tabs & Mode Tabs */
+  .billing-tabs {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 4px;
+  }
+  .billing-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .billing-tab {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+  .rzp-method-pills {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .rzp-method-pill {
+    padding: 10px 6px;
+    font-size: 12.5px;
+  }
+
+  /* History Toolbar */
+  .agro-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .agro-toolbar-left {
+    width: 100%;
+  }
+  .agro-search-pill {
+    max-width: none;
+    min-width: 0;
+    width: 100%;
+  }
+  .agro-view-toggle {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .view-toggle-btn {
+    justify-content: center;
+  }
+
+  /* Filter bar stacks smoothly */
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .filter-bar select,
+  .filter-bar input[type="date"],
+  .filter-bar .ss-select-wrap {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  /* Options row wraps neatly */
+  .options-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 12px;
+  }
+  .options-row .ss-select-wrap {
+    width: 100%;
+  }
+
+  /* Tables stay crisp & horizontally scrollable */
+  .data-table th,
+  .data-table td {
+    padding: 10px 11px;
+    font-size: 13px;
+  }
+
+  /* Auth mobile polish */
+  .auth-brand-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .auth-app-icon {
+    align-self: center;
+  }
+  .auth-switcher-pill {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .auth-switcher-pill .auth-switch-tab {
+    justify-content: center;
+    padding: 8px 10px;
+  }
+
+  /* Modal & Toast fit phones cleanly */
+  .modal-backdrop {
+    padding: 12px;
+    align-items: flex-end;
+  }
+  .modal-card {
+    max-width: 100%;
+    border-radius: 20px;
+  }
+  .toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+  }
+  .toast {
+    width: 100%;
+  }
+  .success-stats {
+    grid-template-columns: 1fr;
+  }
+  .file-drop-card {
+    padding: 18px 14px;
+  }
+}
+
+/* ---- Compact Phones (<= 480px) ---- */
+@media (max-width: 480px) {
+  .metrics-grid,
+  .features-grid,
+  .kanban-board,
+  .kanban-board.kanban-5-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .blur-topbar-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .blur-topbar-right .btn-agro-cta {
+    flex: 1;
+    justify-content: center;
+  }
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hero-actions .btn-agro-cta,
+  .hero-actions .btn-glass-pill {
+    width: 100%;
+    justify-content: center;
+    min-height: 46px;
+  }
+  .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .form-actions .btn,
+  .form-actions .btn-agro-cta,
+  .form-actions .btn-glass-pill {
+    width: 100%;
+    justify-content: center;
+  }
+  .pub-footer-inner,
+  .glass-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .auth-heading-block h1 {
+    font-size: 1.55rem;
+  }
+}
