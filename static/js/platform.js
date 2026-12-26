@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
   "use strict";
 
   const SIDEBAR_KEY = "scamshield_sidebar_collapsed_v3";
@@ -455,7 +455,7 @@
       objUrl = URL.createObjectURL(file);
       if (img) img.src = objUrl;
       if (nameEl) nameEl.textContent = file.name;
-      if (sizeEl) sizeEl.textContent = `${(file.size / 1024).toFixed(1)} KB · Ready to inspect`;
+      if (sizeEl) sizeEl.textContent = `${(file.size / 1024).toFixed(1)} KB Â· Ready to inspect`;
       prompt.hidden = true;
       preview.hidden = false;
     };
@@ -557,7 +557,7 @@
 
     const syncLabel = () => {
       const opt = sel.options[sel.selectedIndex] || sel.options[0];
-      labelSpan.textContent = opt ? opt.textContent : "Select…";
+      labelSpan.textContent = opt ? opt.textContent : "Selectâ€¦";
       trigger.disabled = sel.disabled;
     };
     syncLabel();
@@ -631,4 +631,202 @@
       }
     });
   });
+})();
+
+
+// Background-Only Minimal Constellation Mesh + Shield Watermark
+// STRICTLY on outer public & auth/login pages (.glass-all-body), NOT inside app workspace
+(() => {
+  if (!document.body?.classList.contains("glass-all-body")) return;
+  const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+
+  // Inject faint minimal geometric shield watermark behind outer/login content
+  if (!document.querySelector(".ss-shield-watermark")) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 240 280");
+    svg.setAttribute("class", "ss-shield-watermark");
+    svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML =
+      '<path d="M120 12 L220 52 V134 C220 198 176 244 120 268 C64 244 20 198 20 134 V52 Z" fill="none" stroke="currentColor" stroke-width="1.8"/>';
+    document.body.prepend(svg);
+  }
+
+  if (prefersReduced || document.querySelector(".ss-constellation-canvas")) return;
+
+  const canvas = document.createElement("canvas");
+  canvas.className = "ss-constellation-canvas";
+  canvas.setAttribute("aria-hidden", "true");
+  document.body.appendChild(canvas);
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  let nodes = [];
+  const LINK_DIST = 148;
+  const CURSOR_DIST = 210;
+  const pointer = { x: -9999, y: -9999, tx: -9999, ty: -9999, active: false };
+
+  const initNodes = () => {
+    const area = width * height;
+    // Balanced minimal count matching the original video aesthetic
+    const count = Math.max(32, Math.min(68, Math.floor(area / 26000)));
+    nodes = Array.from({ length: count }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - 0.5) * 0.32,
+      vy: (Math.random() - 0.5) * 0.32,
+      r: 1.4 + Math.random() * 1.6,
+    }));
+  };
+
+  const resize = () => {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    initNodes();
+  };
+
+  window.addEventListener("resize", resize, { passive: true });
+  document.addEventListener(
+    "pointermove",
+    (e) => {
+      pointer.tx = e.clientX;
+      pointer.ty = e.clientY;
+      if (!pointer.active) {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+      }
+      pointer.active = true;
+    },
+    { passive: true }
+  );
+  document.addEventListener("pointerleave", () => {
+    pointer.active = false;
+  });
+
+  const getPalette = () => {
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    if (isLight) {
+      return {
+        node: "rgba(3, 105, 161, 0.5)",
+        lineRGB: "2, 132, 199",
+        lineAlpha: 0.18,
+        cursorRGB: "3, 105, 161",
+        cursorAlpha: 0.42,
+      };
+    }
+    return {
+      node: "rgba(103, 232, 249, 0.52)",
+      lineRGB: "34, 211, 238",
+      lineAlpha: 0.17,
+      cursorRGB: "103, 232, 249",
+      cursorAlpha: 0.44,
+    };
+  };
+
+  let rafId = null;
+  let running = true;
+  document.addEventListener("visibilitychange", () => {
+    running = !document.hidden;
+    if (running && !rafId) rafId = requestAnimationFrame(draw);
+  });
+
+  const draw = () => {
+    if (!running) {
+      rafId = null;
+      return;
+    }
+    const pal = getPalette();
+    ctx.clearRect(0, 0, width, height);
+
+    // Smoothly lerp pointer so connections glide effortlessly behind cursor
+    if (pointer.active) {
+      pointer.x += (pointer.tx - pointer.x) * 0.2;
+      pointer.y += (pointer.ty - pointer.y) * 0.2;
+    }
+
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      n.x += n.vx;
+      n.y += n.vy;
+
+      // Calm, responsive cursor follow drift
+      if (pointer.active) {
+        const dx = pointer.x - n.x;
+        const dy = pointer.y - n.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 36 && dist < CURSOR_DIST) {
+          const pull = (1 - dist / CURSOR_DIST) * 0.022;
+          n.x += dx * pull;
+          n.y += dy * pull;
+        }
+      }
+
+      if (n.x < -10) n.x = width + 10;
+      if (n.x > width + 10) n.x = -10;
+      if (n.y < -10) n.y = height + 10;
+      if (n.y > height + 10) n.y = -10;
+    }
+
+    // Minimal hairline filaments
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      ctx.lineWidth = 0.9;
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        if (dist < LINK_DIST) {
+          const alpha = (1 - dist / LINK_DIST) * pal.lineAlpha;
+          ctx.strokeStyle = `rgba(${pal.lineRGB}, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+
+      if (pointer.active) {
+        const cd = Math.hypot(a.x - pointer.x, a.y - pointer.y);
+        if (cd < CURSOR_DIST) {
+          const alpha = (1 - cd / CURSOR_DIST) * pal.cursorAlpha;
+          ctx.lineWidth = 1.1;
+          ctx.strokeStyle = `rgba(${pal.cursorRGB}, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(pointer.x, pointer.y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Crisp minimal node dots
+    ctx.fillStyle = pal.node;
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Subtle cursor anchor dot
+    if (pointer.active) {
+      ctx.fillStyle = `rgba(${pal.cursorRGB}, 0.55)`;
+      ctx.beginPath();
+      ctx.arc(pointer.x, pointer.y, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    rafId = requestAnimationFrame(draw);
+  };
+
+  resize();
+  rafId = requestAnimationFrame(draw);
 })();

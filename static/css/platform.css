@@ -6054,3 +6054,77 @@ html[data-theme="dark"] .blur-sb-nav:hover::-webkit-scrollbar-thumb {
     justify-self: center;
   }
 }
+
+
+/* ======================================
+   BACKGROUND-ONLY EFFECTS:
+   1. Architectural Graph Grid
+   2. Subtle Geometric Shield Watermark
+   3. Cursor-Following Constellation Canvas Layer
+   (Adapts seamlessly to Dark Obsidian & Light Sky Blue themes)
+   ====================================== */
+
+.glass-all-body .glass-ambient-bg {
+  z-index: -2;
+}
+.glass-all-body .pub-header,
+.glass-all-body .pub-main,
+.glass-all-body .pub-footer {
+  position: relative;
+  z-index: 2;
+}
+
+.ss-constellation-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+/* Subtle architectural grid — OUTER & LOGIN PAGES ONLY (.glass-all-body) */
+.glass-all-body .glass-ambient-bg::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(34, 211, 238, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(34, 211, 238, 0.045) 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: radial-gradient(ellipse 90% 84% at 50% 42%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 84% at 50% 42%, #000 35%, transparent 100%);
+}
+html[data-theme="light"] .glass-all-body .glass-ambient-bg::before {
+  background-image:
+    linear-gradient(to right, rgba(2, 132, 199, 0.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(2, 132, 199, 0.075) 1px, transparent 1px);
+}
+
+/* Faint minimal geometric shield outline watermark — OUTER & LOGIN PAGES ONLY */
+.ss-shield-watermark {
+  position: fixed;
+  right: 4vw;
+  top: 50%;
+  width: min(42vw, 480px);
+  height: auto;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0.06;
+  color: #22d3ee;
+  transition: color 340ms var(--ease-fluid), opacity 340ms var(--ease-fluid);
+}
+html[data-theme="light"] .ss-shield-watermark {
+  color: #0284c7;
+  opacity: 0.08;
+}
+@media (max-width: 768px) {
+  .ss-shield-watermark {
+    width: 72vw;
+    right: -12vw;
+    opacity: 0.05;
+  }
+}
