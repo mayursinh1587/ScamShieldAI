@@ -28,9 +28,11 @@
     <div class="hero-actions">
       {% if current_user %}
         <a href="{{ url_for('app_routes.investigate_page') }}" class="btn-agro-cta">+ Start Investigation</a>
+        <a href="{{ url_for('public.demo') }}" class="btn-glass-pill">Watch Demo</a>
         <a href="{{ url_for('app_routes.dashboard') }}" class="btn-glass-pill">Open Dashboard</a>
       {% else %}
         <a href="{{ url_for('auth.signup') }}" class="btn-agro-cta">Start Free</a>
+        <a href="{{ url_for('public.demo') }}" class="btn-glass-pill">Watch Demo</a>
         <a href="{{ url_for('public.pricing') }}" class="btn-glass-pill">View Plans</a>
       {% endif %}
     </div>
@@ -48,6 +50,35 @@
       </div>
       {% endfor %}
     </div>
+  </div>
+</section>
+
+<section class="container section-block" id="demo-video">
+  <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:18px;">
+    <div>
+      <h2 class="section-title" style="margin-bottom:6px;">Watch ScamShield AI in Action</h2>
+      <p class="muted" style="margin:0;">Full step-by-step walkthrough with English captions — live phishing scan, redaction, citations, and risk verdict.</p>
+    </div>
+    <a href="{{ url_for('public.demo') }}" class="btn-glass-pill btn-pill-xs">Open Full Player →</a>
+  </div>
+  <div class="panel glass-card" style="padding:12px; border-radius:18px; overflow:hidden;">
+    <video
+      controls
+      playsinline
+      preload="metadata"
+      poster="{{ url_for('static', filename='videos/scamshield-demo-poster.jpg') }}"
+      style="width:100%; height:auto; display:block; border-radius:12px; background:#09090b; aspect-ratio:16/9;"
+    >
+      <source src="{{ url_for('static', filename='videos/scamshield-demo.mp4') }}" type="video/mp4" />
+      <track
+        kind="captions"
+        src="{{ url_for('static', filename='videos/scamshield-demo.vtt') }}"
+        srclang="en"
+        label="English"
+        default
+      />
+      Your browser does not support HTML5 video playback.
+    </video>
   </div>
 </section>
 

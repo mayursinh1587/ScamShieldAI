@@ -26,6 +26,12 @@ def landing():
     )
 
 
+@public_bp.get("/demo")
+def demo():
+    """Public interactive product demo video page."""
+    return render_template("public/demo.html")
+
+
 @public_bp.get("/pricing")
 def pricing():
     payment_service = current_app.extensions["payment_service"]
@@ -84,6 +90,7 @@ def robots_txt():
         [
             "User-agent: *",
             "Allow: /",
+            "Allow: /demo",
             "Allow: /pricing",
             "Allow: /about",
             "Allow: /support",
@@ -109,6 +116,7 @@ def sitemap_xml():
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     urls = [
         ("/", "1.0", "weekly"),
+        ("/demo", "0.95", "weekly"),
         ("/pricing", "0.9", "weekly"),
         ("/about", "0.8", "monthly"),
         ("/support", "0.8", "monthly"),

@@ -3,6 +3,12 @@
 **Investigate Before You Trust.**  
 Built by **Team SwagBoys** for **Hack the Flame 2.0 — You.com Track**.
 
+- **Live Website:** https://scamshieldai-1-o8nr.onrender.com/
+- **Interactive Demo Video Player:** https://scamshieldai-1-o8nr.onrender.com/demo
+- **Repository Video File:** [static/videos/scamshield-demo.mp4](static/videos/scamshield-demo.mp4) (with captions: [static/videos/scamshield-demo.vtt](static/videos/scamshield-demo.vtt))
+
+[![Watch ScamShield AI Demo Video](static/videos/scamshield-demo-poster.jpg)](https://scamshieldai-1-o8nr.onrender.com/demo)
+
 A full-stack digital fraud and scam investigation platform combining **Python Flask**, **SQLite / SQLAlchemy**, **Gemini AI**, **You.com Live Web Search & Research**, **Tavily Search**, **Razorpay Test Mode**, and **ReportLab PDF Reports**.
 
 ---

@@ -55,6 +55,7 @@ _CSP_POLICY = (
     "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://*.razorpay.com https://unpkg.com; "
     "style-src 'self' 'unsafe-inline'; "
     "img-src 'self' data: blob: https://*.razorpay.com https://razorpay.com; "
+    "media-src 'self' blob:; "
     "font-src 'self' data:; "
     "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://*.razorpay.com; "
     "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://*.razorpay.com; "
